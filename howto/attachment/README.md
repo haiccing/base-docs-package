@@ -34,8 +34,11 @@ tools/bare tools/package-test.js haiccing/<pkg>
   JSON and in memory, `mycelium-avro`'s `base64`.
 - **Small content**: an attachment's content is in the request's record
   wherever it is kept and at every hop; a large one is pointed to.
-- **A value that cannot be written by its type**, or a type the mrepo
-  does not hold, fails the request, nothing of it kept, as the library
+- **A type the mrepo does not hold** is requested of the schema
+  registry first, through the link in its `avro` layer, and kept;
+  reading a value of a type not held: not built yet.
+- **A value that cannot be written by its type**, or a type that cannot
+  be had, fails the request, nothing of it kept, as the library
   says why. Nothing is checked first: a field its type does not name is
   not written, nothing said (the human, 2026-11-28: "take it out, accept
   the silent drop").

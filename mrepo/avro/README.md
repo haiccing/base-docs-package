@@ -10,7 +10,7 @@ types, variants"):
 
 | folder | |
 |---|---|
-| `types/` | the types the mrepo holds, a file a type at its URI: `types/<org>/<package>/<name>.avsc` |
+| `types/` | the types the mrepo holds, a file a type at its URI: `types/<org>/<package>/<name>.avsc`; the three essential types laid in at deploy, any other requested of the schema registry where a value is written by it, committed as requested (for now) |
 | `registry/` | the link to the schema registry, what a type not held is asked through: `link.json`, `{ "uri": "local/avro-registry" }`; a package's setup, from the package that defines the mrepo only; the registry has none |
 | `variants/` | a variant where it is in use, `variants/<type>/<position>` (`variants/request/inbox`): the type in use there by its URI (`base-docs-avro`, "Data shapes"); not there yet |
 
@@ -25,8 +25,9 @@ types, variants"):
   action"): no other package's types are laid in at deploy.
 - **Dynamic** (the human: "that layer has to be dynamic"): any other
   type is asked of the schema registry, the authoritative point for
-  schemas, and kept here once given. Not built yet: a type not held is
-  refused, said.
+  schemas, and kept here once given. Requested where a value is written
+  (`mrepo-base-runtime`, `requestTypes`); reading a value of a type not
+  held is not built yet.
 
 ## Design
 
