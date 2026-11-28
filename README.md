@@ -168,7 +168,7 @@ The generic `info` test checks them in every package
 
 A package's types, `types/` (and `schemas/`, the first build's form),
 declared once, carried with it; gathered by the schema registry from
-the install's sources (as built: from the store): `base-docs-avro`, "In
+the install's sources: `base-docs-avro`, "In
 a package" and "The registry".
 
 ## Modules

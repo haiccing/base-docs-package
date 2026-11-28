@@ -29,7 +29,8 @@ its manifest records each one's hash and entry points.
   laid in, a later file replacing an earlier one.
 - **The last package of a list defines the mrepo**: a list ends with its
   own package. Runtime config, what a package drops into the runtime
-  layer, is laid in from that last package only. A protocol package's own
+  layer, and the link to the schema registry (`avro/registry/`) are
+  laid in from that last package only. A protocol package's own
   counts only when it is itself the one deployed.
 - **Documentation packages**, marked `docs` in their `package.json`, bring no structure,
   only READMEs, pages of the info; they are deployed in the docs mrepo.
