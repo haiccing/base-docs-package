@@ -11,8 +11,8 @@ types, variants"):
 | folder | |
 |---|---|
 | `types/` | the types the mrepo holds, a file a type at its URI: `types/<org>/<package>/<name>.avsc` |
-| `registry/` | the link to the schema registry, what a type not held is asked through; not there yet |
-| `variants/` | a variant where it is in use, by `<layer>/<folders>`; not there yet |
+| `registry/` | the link to the schema registry, what a type not held is asked through: `link.json`, `{ "uri": "local/avro-registry" }`; a package's setup, from the package that defines the mrepo only; the registry has none |
+| `variants/` | a variant where it is in use, `variants/<type>/<position>` (`variants/request/inbox`): the type in use there by its URI (`base-docs-avro`, "Data shapes"); not there yet |
 
 ## Its types
 
@@ -32,8 +32,7 @@ types, variants"):
 
 - **Local**: `mycelium-git` keeps the layer on this machine's disk
   under every storage (`isLocal`).
-- **No folder is empty**: `registry/` and `variants/` come with what
-  fills them.
+- **No folder is empty**: `variants/` comes with what fills it.
 - **The mrepo's internal use** (the human, 2026-11-28: "the avro layer
   is for mrepo internal use. The cached data gets checkpointed, other
   data (like variants) is committed"): types cached from the registry

@@ -274,9 +274,13 @@ package; the target's `mrepo/packages/.layer.json` lists the packages the mrepo 
 of, in order.
 
 1. **Laid in**: each listed package's `mrepo/` part, read from its bundle,
-   in that order (a later file replaces an earlier one), into
-   `<parent>/main/<name>/`. Runtime config comes from the last package of
-   the list only: the one that defines the mrepo.
+   in that order (a later file replaces an earlier one), into the
+   folder the mrepo is built from. Runtime config, and the link to the schema
+   registry (`avro/registry/`), come from the last package of the list
+   only: the one that defines the mrepo (the human, 2026-11-28: "the
+   registry mrepo is deployed from a package, that package does not
+   contain the link to the schema registry in its setup. All other
+   packages do").
 2. **Built**: each layer committed; the boxes' folders made.
 3. **Its packages linked**, individually, from the work folder's store.
 4. **Its runtime started**, from its own `packages/`, by its folder:

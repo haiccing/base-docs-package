@@ -34,8 +34,11 @@ tools/bare tools/package-test.js haiccing/<pkg>
   JSON and in memory, `mycelium-avro`'s `base64`.
 - **Small content**: an attachment's content is in the request's record
   wherever it is kept and at every hop; a large one is pointed to.
-- **A value that does not fit its type**, or a type the mrepo does not
-  hold, fails the request, nothing of it kept.
+- **A value that cannot be written by its type**, or a type the mrepo
+  does not hold, fails the request, nothing of it kept, as the library
+  says why. Nothing is checked first: a field its type does not name is
+  not written, nothing said (the human, 2026-11-28: "take it out, accept
+  the silent drop").
 - **A type the reader does not hold**: the attachment's name and type
   are there, it is passed on untouched; its value is refused, said.
 - **Where it is done**: `mrepo-base-request`, `lib/attachment.js`

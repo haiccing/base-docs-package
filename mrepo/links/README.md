@@ -54,6 +54,14 @@ A document by the link's own key:
   folder's `mrepos/`, the install's registry, its system
   administration's ([main](../main/), "The registry").
 
+## In other layers
+
+A link in another layer than `main` (`base-docs-haicc`, "link"): the
+link to the schema registry in the `avro` layer,
+`avro/registry/link.json`, of type `haiccing/base-package-runtime/link`,
+the URI it points to and nothing per deploy, laid in by a package's
+setup ([avro](../avro/)); no record of it here.
+
 ## Not yet
 
 A link to an mrepo that was not deployed here; a swarm's peers in

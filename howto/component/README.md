@@ -34,8 +34,9 @@ The script, [steps.haicc](steps.haicc): each line as typed after `haicc`, what i
 
 ## Notes
 
-- **It defines an mrepo** (the mrepo-definition how-to): its list and
-  its runtime config are laid in from it, the last of the list.
+- **It defines an mrepo** (the mrepo-definition how-to): its list, its
+  runtime config and its link to the schema registry are laid in from
+  it, the last of the list.
 - **The info test checks** its included packages against its list.
 - **A list names packages, not components**: a package that takes over
   a component's role carries that component's packages in its own list
