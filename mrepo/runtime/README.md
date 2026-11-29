@@ -12,7 +12,8 @@ package that defines the mrepo, the last of its list.
 a path, its namespace then its name (`<swarm>/<peer>`), with `local` as
 the namespace of what the boot mrepo creates.
 It is written when the mrepo is deployed. The runtime addresses the mrepo
-by it: its inbox is `/<uri>/inbox`. Without one, the mrepo's name is used.
+by it: a request to it names it (`to`), an answer to its plane outbox is
+`/<uri>/haicc/outbox`. Without one, the mrepo's name is used.
 
 ## Service states
 

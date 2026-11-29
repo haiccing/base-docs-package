@@ -62,7 +62,7 @@ position is a shortcut when its node has sources.
 - **Where a shortcut leads on this machine** is read from the
   [links](../links/) layer: the link's record there, by the key the
   shortcut names, says the mrepo's folder, with its inbox and outbox
-  folders inside. The shortcut at `host` leads to
+  folders inside (`haicc/inbox`, `haicc/outbox`). The shortcut at `host` leads to
   `<work>/mrepos/local/host/`. `main` itself holds what is needed to show
   a link, nothing that is local to a machine.
 - **A shortcut stops it.** What is below a shortcut, and its document,

@@ -42,10 +42,16 @@ haicc host crud/read swarms --flags log=verbose
 - **A flag that is none**, or a value its flag does not take: the
   command is not run, returned `failed`: `Not run: its flags.`, then
   each reason (`no flag: nope (...)`).
-- The flags there are: `log`, below, `layer`, `continuation` ("A
-  continuation", further down), and `container`, a routing directive:
-  `boot/deploy`'s child deployed into a container, on the container's
-  own haicc install (`mrepo-base-boot`'s `deploy`).
+- The flags there are (`mrepo-base-request`, `flags/`): `log`,
+  below; `layer`, below; `physical`, a command's URI read as its layer
+  is stored, its folders and files, where a topic is otherwise read as
+  its records; `container`, a routing directive: `boot/deploy`'s child
+  deployed into a container, on the container's own haicc install
+  (`mrepo-base-boot`'s `deploy`); and two rewrites, on the last command
+  only, its command not executed: `help`, the command answered with
+  help (`help/annotate` at the same URI), and `feedback`, every word
+  after it its text, recorded as feedback on the command
+  (`haici/feedback` at the same URI).
 
 ### The layer
 
@@ -87,13 +93,14 @@ entries, in that mrepo's `request/done`: linked from here
 
 ## Internal requests
 
-A request comes from the inbox, or from the mrepo itself. Either way it
-passes one handler into `pending/default`. What comes from the inbox
+A request comes from the inbox (`haicc/inbox`), or from the mrepo
+itself. Either way it passes one handler into `pending/default`. What comes from the inbox
 is checked first by the mrepo's types, strictly (the record and the
 request, its `avro` layer): one that is not refused, said.
 
-- **From the inbox**: the handler validates it: addressed to this mrepo,
-  offered by its API.
+- **From the inbox**: the handler validates it: offered by its API. Its
+  record's topic is not checked (the plane's position, `/haicc/inbox`;
+  internal is trusted: `base-docs-avro`, "Internal is trusted").
 - **Internal**: placed by the mrepo's runtime or by an action, straight to
   the handler, never through the inbox. It carries no mark: a request is
   internal when the inbox, which keeps its history, has no record of it. A
@@ -140,15 +147,24 @@ there, and that mrepo's response becomes the request's result.
   delivered as it is to the other mrepo's inbox. Where the URI runs on
   through the shortcut, what is left of it goes in front, a `haicc`
   there. On the same peer that is direct: a file dropped into its
-  inbox folder. Another peer needs dispatch, which is not built.
+  inbox folder (`haicc/inbox`). Another peer needs dispatch, which is not built.
 - **Waiting**: the request's processing ends there. Its principal, on
   its own branch, now says which child it waits for. The mrepo goes on
   with its other requests.
-- **The response** is collected from the other mrepo's outbox folder and
-  comes in through `pending/default` like any request of the mrepo's own.
-  At the front of the queue it is not begun as a request: it is added to
-  the principal's branch, and the principal is returned with it. Both move
+- **The response** is collected from the other mrepo's outbox folder
+  (`haicc/outbox`) and comes in through `pending/default` like any
+  request of the mrepo's own: queued under the waiting request's id,
+  addressed to it by its `reply` (`/<uri>/execute/<key>`), under an
+  offset of its own here, its key the one it had there. At the front of
+  the queue it is not begun as a request: it is added to the
+  principal's branch, and the principal is returned with it. Both move
   on to `done`; the response is not sent anywhere else.
+- **A job's output** (`exec.wait`, `mrepo/execute`, "Waiting"): the
+  same way, with no folder: the job's request a subrequest, its output,
+  completed, handed to the runtime as the job's promise ends and queued
+  in `pending/default` under the offset the job reserved, addressed to
+  the parent by its `reply`; the parent executed again with it; both go
+  to `done`.
 - **Checked by the mrepo that executes it**: the command that follows is
   interpreted and checked where it lands.
 
