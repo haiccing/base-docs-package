@@ -16,8 +16,7 @@ folder documents a layer.
 - [protocols](protocols/)
 - [info](info/)
 - [links](links/)
-- [inbox](inbox/)
-- [outbox](outbox/)
+- [haicc](haicc/)
 - [request](request/)
 - [execute](execute/)
 - [xpath](xpath/)
@@ -66,9 +65,9 @@ Each layer has a mode, in its `.layer.json`:
 
 | mode | written | layers |
 |---|---|---|
-| atomic | one commit at a time, by the runtime | `main`, `runtime`, `protocols`, `info` |
+| atomic | one commit at a time, by the runtime | `main`, `runtime`, `protocols`, `info`, `links` |
 | replicated | as atomic, also copied out as files | `packages` |
-| non-atomic | its own writers, in parallel | `inbox`, `outbox`, `request/*`, `execute/*`, `xpath/*`, `avro` |
+| non-atomic | its own writers, in parallel | `haicc/inbox`, `haicc/outbox`, `request/*`, `execute/*`, `xpath/*`, `avro` |
 
 Where the layers are stored:
 
@@ -79,7 +78,8 @@ Where the layers are stored:
 | `git` | native git, on the filesystem |
 
 Request and execute layers are always on the filesystem, whatever the
-storage; so are `xpath/*` and `avro`, this machine's own.
+storage, the `haicc` plane's boxes too; so are `xpath/*` and `avro`,
+this machine's own.
 
 ## The mrepo's folder
 
@@ -99,7 +99,9 @@ folder's package store, named in its packages manifest).
 Every mrepo has a unique URI in its runtime layer, a path: its namespace,
 then its name (`<swarm>/<peer>`). What the boot mrepo creates is
 `local/<name>`: the boot mrepo is `local/boot`, the host `local/host`.
-Its inbox is addressed by it: `/local/host/inbox`. An mrepo deployed
+A request is addressed to it by it (`to`), and an answer to its plane
+outbox (`/local/host/haicc/outbox`); its boxes' records' topics are the
+plane's positions (`/haicc/inbox`, `/haicc/outbox`: [haicc](haicc/)). An mrepo deployed
 below `main` is in its parent's namespace, unless a node above it says
 it is a namespace (its kind), the nearest:
 
@@ -148,8 +150,8 @@ runtime of its own for it:
 ```
 <dir>/
   .git/          its layers
-  inbox/         input through the filesystem: a record written here is committed
-  outbox/        output: each record committed is written here too (there from the start)
+  haicc/inbox/   input through the filesystem: a record written here is committed
+  haicc/outbox/  output: each record committed is written here too (there from the start)
   packages/      its packages, hard linked, for Bare to run
   runtime.sock   its runtime's local connection (status, stop)
   runtime.failed why its runtime bailed out as it started (its boot hook failed); gone at its next start
@@ -202,7 +204,7 @@ document in every layer, 13 digits.
 
 ```json
 {
-  "topic": "/local/boot/inbox",
+  "topic": "/haicc/inbox",
   "key": null,
   "offset": 1794268800000,
   "timestamp": "2026-11-10T00:00:00.000Z",
@@ -251,10 +253,11 @@ through, then the URI as written, the last:
 "."]`. Outside, a URI is one, as it is written. What an action is
 about, when that is not where it is executed, is an argument: `runtime/run . packages/<org>/<package>/test/validate`.
 
-Its way: `inbox` → `request/pending/default` → `request/execute` →
-`request/done`, and back through the `outbox`. The inbox is taken in
+Its way: `haicc/inbox` → `request/pending/default` → `request/execute` →
+`request/done`, and back through `haicc/outbox` (the `haicc` plane's
+boxes over the one processing core). The inbox is taken in
 first come, first served, by a pointer to the last one taken; the
-queue in the order requests were queued. The `inbox`, the `outbox` and
+queue in the order requests were queued. `haicc/inbox`, `haicc/outbox` and
 `request/done` only grow: streaming layers, a record under its offset
 in folders by its digits (`<layer>/17953/179531/<offset>.json`), their
 natural order the order requests arrived. Each declares it in its
@@ -281,7 +284,8 @@ of, in order.
    registry mrepo is deployed from a package, that package does not
    contain the link to the schema registry in its setup. All other
    packages do").
-2. **Built**: each layer committed; the boxes' folders made.
+2. **Built**: each layer committed; the boxes' folders made
+   (`<dir>/haicc/inbox/`, `<dir>/haicc/outbox/`).
 3. **Its packages linked**, individually, from the work folder's store.
 4. **Its runtime started**, from its own `packages/`, by its folder:
    `bare <dir>/packages/haiccing/base-package-runtime.bundle <dir>`.
