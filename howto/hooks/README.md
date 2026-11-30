@@ -10,8 +10,8 @@ does. The runtime runs them as the mrepo's own internal requests, one
 after the other, the first that fails ending it. `boot` is run by the
 runtime as it starts, before anything else is taken from the inbox;
 `initialise`, `start`, `stop`, `shutdown` by the service, the transition
-waiting for its lines. Laid in from the package that defines the mrepo
-only.
+waiting for its lines. Laid from the defining package only, one
+record.
 
 ## Making it
 

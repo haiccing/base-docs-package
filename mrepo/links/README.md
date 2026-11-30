@@ -1,55 +1,128 @@
 # /links
 
-Every mrepo this mrepo links, a record each: what this machine knows of it. Atomic. For the mrepo's own use.
+Every link of this mrepo, one topic, the index: what this machine knows of each. Atomic. For the mrepo's own use.
 
-There where the boot protocol is linked (`base-package-boot` brings the
-layer). `main` holds what is needed to show a link, the shortcut: which
+In every mrepo (`base-package-runtime` brings the layer and its index's
+type). `main` holds what is needed to show a link, the shortcut: which
 mrepo, and the link's key; `main` replicates. Everything needed to
-manage the link is here, and stays on this machine.
+manage the link is in the index, and stays on this machine.
 
-## A record
+## The index
 
-A document by the link's own key:
+Built (2026-11-30): a link is at its mount point, in
+whichever layer, the variant at that location naming its type
+(`avro/variants/<mount point>`, `{ type }`): one type, `link`, what a
+link holds (its mrepo's `uri`, and what the mount point needs beside
+it). The `links` layer holds one topic, the
+index: each record's value a `link-index`, `{ links: [ ... ] }`, the
+array of every link of the mrepo (is-like an array of links: "it is another on of those 'is' versus 'is like' situations. A document that is an object and contains an array of links as a property satisfies the requirement?"), full
+coverage, each with its mount point and its data from there. Not
+changed entry by entry: generated from the end result, all links
+selected and written as one new record (a deploy builds the mrepo's
+structure without the index, then generates it; so does every change
+of a link). Until that selection is built (the query
+`//*[type='link']`, the logical XPath reading the variants): the
+package that defines the mrepo holds the links index it requires, laid
+as a record with its setup. Links are in every mrepo, not only one
+that deploys: a setup lays them as the mrepo itself is deployed (every
+mrepo has its link to the schema registry); so the `links` layer and
+its index are brought by `base-package-runtime`, in every mrepo, the
+index's type `link-index` declared there beside `link`; an entry is
+identified by its mount point's URI (`mount`: `main/host`,
+`avro/registry/link`), by which the helper adds and removes it (the
+human: "links can exist anywhere - it doesn't need deploy as they could
+have been added during setup, the deployment of the mrepo itself"; "for
+intance: all repos have a link to the schema registry"; "agreed"; of the index laid by the setup: "until the functionality
+catches up: the main package holds the required links index file"). A
+deploy
+creates its link at its mount point and, with it, invokes the helper
+that updates the index, a teardown the same to remove it (the human:
+"on deploy a link is created at mount point, this includes invoking the
+helper that updates the index file"). The human: "doesn't matter that
+it is in the link layer, the document is an index list. I would put all
+link data (from the mountin point) in it (index full coverage). The link
+layer may later store additional information about the various links,
+not in scope at the moment"; "a link is always somewhere, otherwise it
+wouldn't be a link"; "Remember that links do exist in other layers that
+main, avro is one of them"; "stop saying this: a link at its mount
+point. It is not a child, and it is not main"; "Isn't the variant
+<location uri>/<type>?"; "The links layer holds a document that is topic
+that contains an index as data record, I would keep it at that. The
+kafka record value property holds an array of links. For deploy you
+could do the mrepo structure deploy (without the links index document
+and generate the links index from the end result - select all links and
+add them to a document".
+
+As built: the defining package's setup lays the index it requires
+(`mrepo/links/first.json`, a laid record: its registry link; the
+registry component's, empty); a deploy adds its link and a teardown
+removes it through the helper (`mrepo-base-xpath`'s `relink`, by mount
+point), each a new record; the selection of all links that would
+generate it is not built. A record of the index, its value a
+`link-index`:
 
 ```
-/links/<key>.json
-{
-  "key": "<key>",
-  "uri": "local/host",
-  "at": "host",
-  "how": "deployed",
-  "folder": "../local/host",
-  "package": "haiccing/base-component-haicc",
-  "packages": ["haiccing/base-package-info", "..."],
-  "layers": { "main": "...", "...": "..." },
-  "runtime": { "pid": 4242 }
-}
+/links/<13 digits>.json
+{ ..., "headers": { "valueType": "haiccing/base-package-runtime/link-index" },
+  "value": { "links": [
+    { "mount": "avro/registry/link", "uri": "local/avro-registry" },
+    {
+      "mount": "main/host",
+      "key": "<key>",
+      "uri": "local/host",
+      "at": "host",
+      "how": "deployed",
+      "folder": "../local/host",
+      "package": "haiccing/base-component-haicc",
+      "packages": ["haiccing/base-package-info", "..."],
+      "layers": { "main": "...", "...": "..." },
+      "scripts": ["..."],
+      "runtime": { "pid": 4242 },
+      "commission": "done",
+      "service": "started"
+    }
+  ] } }
 ```
 
-- `key`: the link's own, the one its shortcut in `main` names.
-- `uri`: the linked mrepo's unique URI.
-- `at`: the position in `main` that links to it.
+Each field's reader, as the `link` type names it:
+
+- `mount`: its mount point's URI, what it is identified by in the
+  index: read by the helper (`relink`), by `linked` and `haicc/mrepos`
+  (`main`'s links only).
+- `key`: the link's own, the one its shortcut in `main` names: read by
+  `linked` (a shortcut's link), redeploy (the link keeps its key).
+- `uri`: the linked mrepo's unique URI: read by the runtime's request
+  for a type (the registry link), `haicc/mrepos`.
+- `at`: the position in `main` that links to it, while the shortcut in
+  `main` uses it: read by `haicc/mrepos`.
 - `how`: how the link came about: `deployed` here, by the boot protocol;
   `container`: the mrepo's replica in a container, made by the
-  container protocol.
+  container protocol: read by teardown, redeploy.
 - `folder`: where the mrepo is on this machine, from this mrepo's own
   folder. An mrepo is placed by its unique URI under the work folder's
   `mrepos/`, side by side with the others; a replica under its
-  `containers/`.
-- `package`, `packages`, `layers`: what it was deployed from.
-- `runtime`: the process running it, when it has one.
-- `container`: a replica's container, its name and its image.
+  `containers/`: read by `linkOf` (where a command sent on goes).
+- `package`: what it was deployed from: read by deploy (a repeat),
+  redeploy. `packages`, `layers`, `scripts`, `commission`, `service`:
+  what it was deployed with: read by nothing yet.
+- `runtime`: the process running it, when it has one: read by teardown.
 
 ## Written and read
 
-- **Written by the boot protocol only**: `boot/deploy` adds the record,
-  `boot/teardown` removes it, `boot/redeploy` does both.
+- **Written by a setup and the boot protocol**: the defining package
+  lays the index; `boot/deploy` adds its link (its index written again
+  as the deploy goes on), `boot/teardown` removes it, `boot/redeploy`
+  does both. Read by its latest record (`mrepo-base-xpath`: `links`,
+  `linked`, `linkOf`; `mrepo-base-boot`'s `child`; `haicc/mrepos`), a
+  tombstone none.
 - **Where a shortcut leads** is read here: a command sent on at a
-  shortcut goes to the folder its link's record names.
+  shortcut goes to the folder its link names.
 - **Not keyed on the mrepo's URI**: a link is found from its shortcut by
-  its key, and from an mrepo or a position by what the records say
-  (`*[uri='local/host']`, `*[at='host']`): the mrepo's own lookups,
-  either way.
+  its key, and from an mrepo or a position by what the index says, in
+  the record form (`*/value/links[uri='local/host']`,
+  `*/value/links[at='host']`): the mrepo's own lookups, either way. A
+  query over the topic reads all its records, not its latest
+  (`base-docs-hdlc`, `known-issues`).
 - **Not for the outside**: what an install's mrepos are is the work
   folder's `mrepos/`, the install's registry, its system
   administration's ([main](../main/), "The registry").
@@ -57,10 +130,11 @@ A document by the link's own key:
 ## In other layers
 
 A link in another layer than `main` (`base-docs-haicc`, "link"): the
-link to the schema registry in the `avro` layer,
-`avro/registry/link.json`, of type `haiccing/base-package-runtime/link`,
-the URI it points to and nothing per deploy, laid in by a package's
-setup ([avro](../avro/)); no record of it here.
+link to the schema registry in the `avro` layer, one topic
+`avro/registry/link`, of type `haiccing/base-package-runtime/link`, the
+URI it points to and nothing per deploy, a laid record of a package's
+setup ([avro](../avro/)); in the index too, at its mount point
+(`avro/registry/link`), laid with it by the defining package.
 
 ## Not yet
 

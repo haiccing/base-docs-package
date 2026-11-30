@@ -1,17 +1,16 @@
 # /protocols
 
-The mrepo's external API: the protocols that are active, one file a protocol, holding its config.
+The mrepo's external API: the protocols that are active, one topic, the document of their configs by name.
 
-A protocol comes with the package that implements it, and every linked
-package's protocols are loaded as the runtime starts. Loaded is not
-offered: a request from outside is accepted only for a protocol that is
-active, and nothing is active by default. This layer is the active set.
-`protocol/activate` writes a protocol's file here, `protocol/deactivate`
-removes it; the hooks of the mrepo's status transitions call them. The
-layer is atomic.
+Every linked package's protocols are loaded as the runtime starts. This
+layer is the active set, one topic (`/protocols`), an
+`active-protocols`, each a `protocol-config` by name.
+`protocol/activate` adds one, `protocol/deactivate` takes it out, a
+record a change; the hooks call them. Nothing gates on it for now
+("Gate"). The layer is atomic.
 
 ```
-/protocols/<protocol>.json     an active protocol's config: its package, its actions
+/protocols/<13 digits>.json    a record, its value { protocols: { <name>: <its config> } }
 ```
 
 ## Protocols
@@ -48,25 +47,35 @@ packages in its list, each documented by its package (`info/get
 
 ## Gate
 
+Built (2026-11-30): the check asks nothing of activation, and nothing
+gates on it for now: every protocol action can be requested (the human:
+"that check doesn't need to be there"; "I don't mind if we have no
+active protocols map at the moment and all protocol actions can be
+requested. That is a minor issue now, we are implementing the core.
+Spending time on it is a distraction"). The active protocols' latest
+record is read by what asks whether one is active (`haicc/goto`'s
+dispatch).
+
 A request from the inbox is allowed when its protocol is loaded, its
 action configured, what the action needs given, and its URI one the config
-names; and, as it executes, when its protocol is active and, for an action
-that names its states, the service is in one of them. What is not there is
-said with what is. The mrepo's own requests, its hooks among them, are not
-asked whether a protocol is active.
+names; and, as it executes, for an action that names its states, when
+the service is in one of them. What is not there is said with what is
+(a protocol not loaded, with those loaded).
 
 ## Hooks
 
-When a protocol is active is decided by hooks, files the package that
-defines the mrepo drops into its runtime layer (`/runtime`):
+When a protocol is active is decided by hooks, the hooks record of the
+package that defines the mrepo, in its runtime layer (`/runtime/hooks`):
 
 - at `boot`: what the mrepo always offers. An mrepo without a service
   offers everything it does this way.
 - at the service's `start` and `stop`: what sits behind its door.
 
 So a closed mrepo can still be inspected and tested: `runtime` and `info`
-are activated at boot. The `protocol` protocol itself is not activated:
-opening and closing is the hooks' business, not a request from outside.
+are activated at boot. The `protocol` protocol itself is activated by
+the runtime as it starts, its own request (`protocol/activate .
+protocol`), before the boot hook: opening and closing is the hooks'
+business.
 
 ## Later
 

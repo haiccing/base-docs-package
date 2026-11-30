@@ -6,10 +6,10 @@ Pattern: mrepo-definition
 
 A package with `mrepo/packages/.layer.json` defines an mrepo when it is
 the one deployed: its list, in deploy order, ends with itself, and the
-runtime config (the hooks, the service state) and its link to the
-schema registry (`mrepo/avro/registry/link.json`, `{ "uri":
-"local/avro-registry" }`; the registry component alone carries none)
-are laid in from it, the last of the list, only. A component does so; a protocol package can, to
+runtime config (the hooks, the service state), its link to the schema
+registry (`mrepo/avro/registry/link/first.json`, a laid record; the
+registry component alone carries none) and its links' index
+(`mrepo/links/first.json`) are laid in from it, the last, only. A component does so; a protocol package can, to
 be deployed on its own.
 
 ## Making it
