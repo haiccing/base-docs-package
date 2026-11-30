@@ -25,6 +25,7 @@ implemented with no how-to naming it (`Pattern: <name>`).
 - [platform](platform/)
 - [schemas](schemas/)
 - [types](types/)
+- [variants](variants/)
 - [howto](howto/)
 
 ## Written where

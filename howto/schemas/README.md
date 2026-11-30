@@ -27,5 +27,7 @@ tools/bare tools/package-test.js haiccing/<pkg>
 ## Notes
 
 - **Where nothing is typed yet**, the first build's `json` type
-  (`pear-full-square/mycelium-value-avro/json`) carries the value; not
-  used by what is brought to the request.
+  (`pear-full-square/mycelium-value-avro/json`) carries the value; that one,
+  `mycelium-value-avro/json`, is not used by what is brought to the
+  request; the runtime package's `json`
+  (`haiccing/base-package-runtime/json`) is.

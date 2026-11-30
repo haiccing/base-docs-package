@@ -2,16 +2,23 @@
 
 The runtime's data: the mrepo's identity, its hooks, and the service state where it has a service.
 
-The layer is atomic. Its identity is written when the mrepo is deployed.
-Its hooks and its service state are its runtime config: dropped in by the
-package that defines the mrepo, the last of its list.
+The layer is atomic, its data records first: its identity and its
+service state topics of records, a setting its topic's latest; its hooks
+files, typed by their folder's variant. Its identity is written when
+the mrepo is deployed; its hooks and its service state's first record
+are its runtime config, dropped in by the package that defines the
+mrepo, the last of its list.
 
 ## Identity
 
-`mrepo.json` holds the mrepo's unique URI, `{ "uri": "local/host" }`:
-a path, its namespace then its name (`<swarm>/<peer>`), with `local` as
-the namespace of what the boot mrepo creates.
-It is written when the mrepo is deployed. The runtime addresses the mrepo
+A topic, `/runtime/identity`: a record a file under its offset
+(`/runtime/identity/<13 digits>.json`), its value of the runtime
+package's type `identity`, `{ "uri": "local/host" }`, the mrepo's unique
+URI: a path, its namespace then its name (`<swarm>/<peer>`), with
+`local` as the namespace of what the boot mrepo creates; its latest
+record the identity. Its first is written when the mrepo is deployed,
+its offset and timestamp the same time (the boot's at its fixed build
+time); a package lays none. The runtime addresses the mrepo
 by it: a request to it names it (`to`), an answer to its plane outbox is
 `/<uri>/haicc/outbox`. Without one, the mrepo's name is used.
 
@@ -25,8 +32,18 @@ The service states and what each allows:
 | initialised | `start`, `shutdown` |
 | started | `stop`, and the protocols behind the service's door |
 
-The state comes with `base-package-service`, in every mrepo's list (the
-boot mrepo, the root, the one exception: nothing upstream manages it);
+The state is a topic, `/runtime/service-state`: a record a move, its
+value of the service package's type `service-state`, `{ "state":
+"booted" }`, its latest record the state now. Its first is laid by the
+package that defines the mrepo, the last of its list
+(`runtime/service-state/first.json`, a
+record with its `offset` null, its timestamp when it was written, its
+value's type in its headers), stamped with its offset as it is laid;
+each move appends one after the latest.
+
+The state comes with `base-package-service`, in every mrepo's list but two
+with no service: the boot mrepo, the root (nothing upstream manages it),
+and the schema registry;
 its actions and the states that allow each are that protocol's config.
 A request its state does not allow is received and refused, answered
 `not now`, not held; the mrepo's own lines (its hooks) are not asked
@@ -37,7 +54,10 @@ teardown stops it.
 ## Hooks
 
 What the mrepo runs on a status transition: a file a transition, its
-lines simple commands, standing at `main`.
+lines simple commands, standing at `main`. Files, not records: each of
+the runtime package's type `hook/script` (a declared variant of
+`script`), by its folder's variant (`avro/variants/runtime/hooks`), its
+type naming its handler, the runtime.
 
 ```
 /runtime/hooks/boot.haicc           protocol/activate . info

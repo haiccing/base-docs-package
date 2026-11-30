@@ -1,8 +1,8 @@
 {
   "package": "haiccing/base-docs-package",
-  "content": "5a86acb9d5aecddeb989cca26b9396cc96079bc6d08fc09198a0a5c4908d7657",
+  "content": "fac7c5e5808e724d1c17d4ffe06e477a1fe96752b2622aa7bb5184b78c0f6a18",
   "bare": "v1.36.0",
-  "date": "2026-11-30T00:00:12.882Z",
+  "date": "2026-11-30T09:34:08.450Z",
   "set": "full",
   "ok": true,
   "units": [
@@ -118,8 +118,8 @@
         "total": 28
       },
       "asserts": {
-        "passed": 101,
-        "total": 101
+        "passed": 106,
+        "total": 106
       },
       "failures": []
     }
