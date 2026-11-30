@@ -2,17 +2,30 @@
 
 The code the mrepo runs, as bundles, linked from the work folder's store.
 
-The layer is replicated: committed, and copied out as files for Bare to
-run, at `<dir>/packages/`. Its `.layer.json` lists the packages, in order;
-its manifest records each one's hash and entry points.
+The layer is replicated: committed; the bundles themselves are not in
+it but linked, each from the work folder's store, into the mrepo's
+folder, `<dir>/packages/`, for Bare to run. Its `.layer.json` lists the
+packages, in order; its manifest, one topic, records each one's hash
+and entry points.
 
 ```
-/packages/<org>/<package>.bundle
-/packages/addons/<sha256>          native addons, by hash, shared
-/packages/manifest.json            the list, the hashes, the sources, the store
+<dir>/packages/<org>/<package>.bundle   linked from the store
+<dir>/packages/addons/<sha256>          native addons, by hash, shared
+/packages/manifest/<13 digits>.json     a record: the packages, the hashes, the sources, the store
 ```
 
 ## Design
+
+Built (2026-11-30): the manifest a topic (`/packages/manifest`), its
+value a `package-manifest` (declared by `base-package-boot`, whose
+deploy writes it: `place`, a record appended at each deploy and each
+boot), its packages an array in deploy order, each `{ name, sha256, id,
+entries, addons }`; each field's reader named in the type (`id`,
+`addons`: read by nothing yet). Read by its latest record
+(`mrepo-base-request`'s `manifestOf`): the runtime's protocols, its
+`runtime/run` (its situ a map by name, as before), the boot's origin,
+the registry's sources, `info/extract`, `haicc/mrepos`, the boot
+program on a second boot.
 
 - **Sources**, in order, the first that has a package wins: `folder
   <path>`, local and offline. Other sources, such as GitHub, are not built
@@ -20,7 +33,7 @@ its manifest records each one's hash and entry points.
 - **Checked**: each bundle against its hash in its source's manifest.
 - **Linked**: a bundle is one file in the work folder's store,
   `<work>/packages/<org>/<package>.bundle`, hard linked into each mrepo's
-  `packages/`. The layer commits the list and the hashes, not the bytes.
+  `packages/`. The layer commits the manifest, not the bytes.
   Never edited in place.
 - **Each linked individually**, the bundle and each addon: the mrepo runs
   only the packages registered for it, at the versions it pins.
@@ -29,8 +42,8 @@ its manifest records each one's hash and entry points.
   laid in, a later file replacing an earlier one.
 - **The last package of a list defines the mrepo**: a list ends with its
   own package. Runtime config, what a package drops into the runtime
-  layer, and the link to the schema registry (`avro/registry/`) are
-  laid in from that last package only. A protocol package's own
+  layer, the link to the schema registry (`avro/registry/`) and the
+  links' index (`links/`) are laid in from that last package only. A protocol package's own
   counts only when it is itself the one deployed.
 - **Documentation packages**, marked `docs` in their `package.json`, bring no structure,
   only READMEs, pages of the info; they are deployed in the docs mrepo.

@@ -67,13 +67,12 @@ haicc host crud/read swarms --flags log=verbose
 - The flags there are (`mrepo-base-request`, `flags/`): `log`,
   below; `layer`, below; `physical`, a command's URI read as its layer
   is stored, its folders and files, where a topic is otherwise read as
-  its records; `container`, a routing directive: `boot/deploy`'s child
-  deployed into a container, on the container's own haicc install
-  (`mrepo-base-boot`'s `deploy`); and two rewrites, on the last command
-  only, its command not executed: `help`, the command answered with
-  help (`help/annotate` at the same URI), and `feedback`, every word
-  after it its text, recorded as feedback on the command
-  (`haici/feedback` at the same URI).
+  its records. `container` (a deploy into a container), and the two
+  rewrites, `help` (the command answered with help, `help/annotate`)
+  and `feedback` (every word after it its text, recorded by
+  `haici/feedback`), come back with the container, help and haici
+  packages, when they are brought over: the rewrite and the tail with
+  them.
 
 ### The layer
 

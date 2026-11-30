@@ -2,12 +2,11 @@
 
 The runtime's data: the mrepo's identity, its hooks, and the service state where it has a service.
 
-The layer is atomic, its data records first: its identity and its
-service state topics of records, a setting its topic's latest; its hooks
-files, typed by their folder's variant. Its identity is written when
-the mrepo is deployed; its hooks and its service state's first record
-are its runtime config, dropped in by the package that defines the
-mrepo, the last of its list.
+The layer is atomic, its data records first: its identity, its service
+state and its hooks topics of records, a setting its topic's latest.
+Its identity is written when the mrepo is deployed; its hooks and its
+service state's first record are its runtime config, laid by the
+package that defines the mrepo, the last of its list.
 
 ## Identity
 
@@ -46,32 +45,37 @@ with no service: the boot mrepo, the root (nothing upstream manages it),
 and the schema registry;
 its actions and the states that allow each are that protocol's config.
 A request its state does not allow is received and refused, answered
-`not now`, not held; the mrepo's own lines (its hooks) are not asked
-whether a protocol is active: the door is closed to the outside.
+`not now`, not held. No request is asked whether a protocol is active
+for now, the mrepo's own lines (its hooks) nor any other
+(`mrepo/protocols`, "Gate"): the door is closed to the outside.
 `service/stop` and `service/shutdown` leave the runtime running: only a
 teardown stops it.
 
 ## Hooks
 
-What the mrepo runs on a status transition: a file a transition, its
-lines simple commands, standing at `main`. Files, not records: each of
-the runtime package's type `hook/script` (a declared variant of
-`script`), by its folder's variant (`avro/variants/runtime/hooks`), its
-type naming its handler, the runtime.
+What the mrepo runs on a status transition, its lines simple commands,
+standing at `main`. One topic, `/runtime/hooks`: its value the document
+of the mrepo's hooks by transition, the runtime package's type `hooks`
+(`{ hooks: { <transition>: hook/script } }`, each `{ text }`, a
+declared variant of `script`, its type naming its handler, the
+runtime), its variant `avro/variants/runtime/hooks`,
+`.../hooks/record`. Made as they are laid from the defining package's
+files, `mrepo/runtime/hooks/<transition>.haicc`, one record (`runtime/lay`
+replaces the document the same way); read by its latest (`hookOf`).
 
 ```
-/runtime/hooks/boot.haicc           protocol/activate . info
-                                    protocol/activate . service
-/runtime/hooks/commission.haicc     service/initialise
-                                    service/start
-/runtime/hooks/initialise.haicc     info/extract
-/runtime/hooks/start.haicc          protocol/activate . boot
-/runtime/hooks/stop.haicc           protocol/deactivate . boot
-/runtime/hooks/decommission.haicc   boot/teardown <what it deployed>
+mrepo/runtime/hooks/boot.haicc           protocol/activate . info
+                                         protocol/activate . service
+mrepo/runtime/hooks/commission.haicc     service/initialise
+                                         service/start
+mrepo/runtime/hooks/initialise.haicc     info/extract
+mrepo/runtime/hooks/start.haicc          protocol/activate . boot
+mrepo/runtime/hooks/stop.haicc           protocol/deactivate . boot
+mrepo/runtime/hooks/decommission.haicc   boot/teardown <what it deployed>
 ```
 
 - `boot`: run by the runtime as it starts, every time, after it has
-  opened the protocol protocol itself; nothing else is taken from the
+  activated the protocol protocol itself; nothing else is taken from the
   inbox until its lines are done. The activations only: an mrepo's
   setup is its `initialise`, a visible state.
 - `commission`: run by the runtime after `boot`, at every start (a

@@ -27,8 +27,8 @@ folder documents a layer.
 ```
 mrepo/
   main/                     .layer.json  the mrepo's content
-  runtime/                  .layer.json  the runtime's data: its identity and service state topics, hooks
-  packages/                 .layer.json  the packages to source, in its .layer.json
+  runtime/                  .layer.json  the runtime's data: its identity, service state and hooks topics
+  packages/                 .layer.json  the packages to source, in its .layer.json; the manifest a topic
   <layer>/                  .layer.json  any other layer the package brings
 ```
 
@@ -57,6 +57,17 @@ mrepo/
 - One writer per branch.
 - The repository is the truth; a folder on disk is a view of a commit.
 - Writes are commits only, never files edited in place.
+- **The request realm is external facing; management is internal**
+  (the human, 2026-11-30: "The request realm is external facing, like
+  an API, exposed. There are a number of mrepo layers that are internal
+  concern only. All management is done with 'internal handlers'"): what
+  a request's action may write (its targets: `main`, `runtime`, `info`,
+  `protocols`, `links`) is the exposed side; the layers of internal
+  concern (`avro` among them) are written by internal handlers only
+  (the runtime's, laying, commissioning), never opened to a request. A
+  deploy action that creates a link calls the runtime's internal
+  handler for its variant, `exec.runtime.variant(position, type)` (and
+  its removal: `type` null).
 - No log of its own: a request is its own record, its `log` in it,
   `request/done` the history. What the physical side did for it is
   apart, in the `xpath` layers.
@@ -68,7 +79,7 @@ Each layer has a mode, in its `.layer.json`:
 | mode | written | layers |
 |---|---|---|
 | atomic | one commit at a time, by the runtime | `main`, `runtime`, `protocols`, `info`, `links` |
-| replicated | as atomic, also copied out as files | `packages` |
+| replicated | as atomic; its bundles linked into the mrepo's folder, `<dir>/packages/` (the layer holds the manifest, not the bytes) | `packages` |
 | non-atomic | its own writers, in parallel | `haicc/inbox`, `haicc/outbox`, `request/*`, `execute/*`, `xpath/*`, `avro` |
 
 Where the layers are stored:
@@ -89,9 +100,10 @@ An mrepo is a folder, `<dir>`. The first, the boot mrepo, put in place by
 `base-component-boot`, is `<work>/mrepos/boot/`; every other is placed by its
 unique URI, side by side with it: `<work>/mrepos/<unique URI>/` (the
 host: `mrepos/local/host/`). The mrepo that deployed it has a node for it
-in `main`, a shortcut: the link, nothing of its data; and a record in its
-`links` layer: where it is on this machine: the managing mrepo's, in
-forward visibility only. The install's registry, for its system
+in `main`, a shortcut: the link, nothing of its data; the variant at
+that mount point naming `link`; and the link in its `links` layer's
+index, at its mount point: where it is on this machine: the managing
+mrepo's, in forward visibility only. The install's registry, for its system
 administration, is the work folder's `mrepos/` itself, made at the
 initial boot with `scripts/` beside it: nothing in an mrepo copies it.
 A running mrepo sees only forward
@@ -131,23 +143,10 @@ write. The peer on the host, the bridgehead, links it at the position
 `container` and reaches it through its inbox and outbox folders, as any
 linked mrepo.
 
-A peer can instead run in a container on its own haicc install, a pair
-(`boot/deploy <position> <package> --flags container`, `mrepo-base-boot`).
-The container's haicc home is a folder of the host's,
-`<work>/containers/<unique URI>/`, mounted into it, the host's sources
-read only at their own paths; it boots itself, and its own boot mrepo
-deploys the peer at the same position, by the same unique URI. The host
-keeps a link (`how: container`) to the peer's folder inside it and no
-runtime of its own for it:
-
-- **Commands for the peer** go as to any linked mrepo: a file in its
-  inbox folder, the answer from its outbox folder.
-- **Platform commands on it** (its deploy, teardown, redeploy) go to the
-  container's boot mrepo, through its inbox, and are executed there.
-- **The host never starts, stops or signals** its runtime, nor uses an
-  absolute path read from its data; the container is the host's, through
-  Docker (`--init`, as the host's user), found by the folder it is
-  labelled with.
+A peer run in a container on its own haicc install, a pair (the boot
+protocol's deploy with the flag `container`), is not here now: the flag
+and the pair's deploy and teardown come back with the container
+package, when it is brought over.
 
 ```
 <dir>/
@@ -172,10 +171,13 @@ configuration, audit, metrics, data change records, state
 - **Records first** (`base-docs-avro`, "Records first everywhere,
   documents as views"): every datum a topic of data change records, a
   document a view of its latest record, a setting its topic's latest
-  record. Objects (`.md`, `.js`, a script, any git object) exist beside
-  them, typed by their folder's variant: the hooks, files of type
-  `hook/script` (`runtime/hooks`). Built for the `runtime` layer: its
-  identity and service state topics; the other layers' data not yet.
+  record. In `base`, nothing inside an mrepo is kept as a file: a
+  package's files cross in as records (`base-docs-avro`, "`base` runs on
+  data change records"). Built (2026-11-30): the `runtime` layer's
+  identity, service state and hooks topics; the packages manifest; the
+  active protocols; the links' index; the registry link; the types held
+  (an mrepo's `avro/types`, the registry's `main`). The `info` layer's,
+  not yet.
 - **The elementary data container is a Kafka record**, compatible with
   Kafka's record. Partial for now: only the properties needed so far,
   each added later with Kafka's name and meaning.
@@ -311,28 +313,43 @@ error inside.
 
 ## Deploying an mrepo
 
+One rule (2026-11-30; the human: "yes, one rule to start with, once
+there are exception we discuss and decide"): a package's setup lays the
+variants of the layers it brings and laid records at any position, in
+`lay`, `runtime/lay` and the package check alike (`mrepo-base-request`,
+`laid`); `lay` takes a clock, tick-like, the boot program's from its
+fixed build time, the current time otherwise. Which layers a package
+brings, for its variants, is not checked.
+
 `boot deploy <name> <package>`, executed by the parent, names a target
 package; the target's `mrepo/packages/.layer.json` lists the packages the mrepo is made
 of, in order.
 
 1. **Laid in**: each listed package's `mrepo/` part, read from its bundle,
    in that order (a later file replaces an earlier one), into the
-   folder the mrepo is built from. Runtime config, and the link to the schema
-   registry (`avro/registry/`), come from the last package of the list
-   only: the one that defines the mrepo (the human, 2026-11-28: "the
-   registry mrepo is deployed from a package, that package does not
-   contain the link to the schema registry in its setup. All other
-   packages do"). A laid record (a JSON file under `runtime/` with a
-   string `topic`, `offset` null, its value's type in its headers: the
-   service state's first) is stamped with its offset as it is laid and
-   written under it in its topic's folder; the identity written, the
-   first record of `/runtime/identity` (`mrepo/runtime`).
+   folder the mrepo is built from. Runtime config, the link to the
+   schema registry (`avro/registry/`) and the links' index (`links/`)
+   come from the last package of the list only: the one that defines
+   the mrepo (the human, 2026-11-28: "the registry mrepo is deployed
+   from a package, that package does not contain the link to the schema
+   registry in its setup. All other packages do"). A laid record (a
+   JSON file at any position with a string `topic`, `offset` null, its
+   value's type in its headers: the service state's first, the registry
+   link's, the links' index) is stamped with its offset by the clock as
+   it is laid and written under it in its topic's folder; the hook files
+   (`runtime/hooks/<transition>.haicc`) become one record of the hooks
+   topic; the identity written, the first record of `/runtime/identity`
+   (`mrepo/runtime`).
 2. **Built**: each layer committed; the boxes' folders made
    (`<dir>/haicc/inbox/`, `<dir>/haicc/outbox/`).
-3. **Its packages linked**, individually, from the work folder's store.
+3. **Its packages linked**, individually, from the work folder's store;
+   the packages manifest appended (`mrepo/packages`).
 4. **Its runtime started**, from its own `packages/`, by its folder:
    `bare <dir>/packages/haiccing/base-package-runtime.bundle <dir>`.
-5. **Its shortcut placed** in the parent's `main`, at its position: a
-   node, and its link beside it.
+5. **Its link at its mount point**, in the parent: in its `main`, at its
+   position, a node and its shortcut; the variant there naming `link`,
+   by the runtime's internal handler; its link in the parent's links'
+   index (`mrepo/links`). In fact first, committed, then completed as
+   the deploy goes on.
 
 
