@@ -41,7 +41,9 @@ mrepo/
   nothing from outside can name it. The hidden names there are:
   `.layer.json`, a node's `.node.json` and `.shortcuts.json`, a streaming
   folder's `.lock`, a consumer's `.pointer.json`; any other
-  fails a package's structure check.
+  fails a package's structure check. Beside them in
+  `request/pending/default` the runtime keeps its own, `.next-<number>`,
+  the number the next request admitted is given: never in a package.
 - **No README inside a layer** of a package that brings structure: it
   would be committed into it. A layer explains itself in its
   `.layer.json`, and here.
@@ -196,11 +198,26 @@ configuration, audit, metrics, data change records, state
 
 One record around one request, each a declared type
 (`haiccing/base-package-runtime`, `types/`: `record`, `request`;
-`base-docs-avro`, "The cascade"). Its offset, the milliseconds since
-the epoch when it arrived at the mrepo (given as it is dropped into the
-inbox, never two the same; the mrepo's own requests from the same
-clock), is its one identity there: on its record, and the name of its
-document in every layer, 13 digits.
+`base-docs-avro`, "The cascade").
+
+- **Its name**: `{ mrepo, layer, offset }`, complete when it is dropped
+  (the human: "Doesn't a request just asked have all parts: mrepo,
+  layer, offset?"): the mrepo it went to, the plane's inbox it went
+  into, the offset that inbox gave, the milliseconds since the epoch
+  when it arrived (given as it is dropped, never two the same; the
+  mrepo's own requests from the same clock). Its identity throughout:
+  on its record, and the name of its document in every layer, 13
+  digits; a sender waits by it, its confirmation.
+- **Its number** (`number`): given as it is admitted into
+  `request/pending/default`, never two the same in the mrepo; it names
+  the execution branch holding the request and its `main` pair,
+  `execute/<number>/...`, and is the parent id a subrequest carries
+  (`mrepo/request`, "The number").
+- **A subrequest's `parent`**: `{ mrepo, number }`, the parent's mrepo
+  and number; null otherwise. The parent's **`sent`**: where the
+  subrequest was sent and its confirmation, `{ at, mrepo, folder,
+  offset }`, its answer found by it in that mrepo's outbox
+  (`mrepo/execute`, "Continuing a parent").
 
 ```json
 {
@@ -214,9 +231,11 @@ document in every layer, 13 digits.
     "from": "terminal",
     "to": "local/boot",
     "reply": "/haicc/terminal",
-    "origin": null,
+    "number": null,
+    "parent": null,
+    "sent": null,
     "form": null,
-    "processing": { "log": [], "metrics": null, "changed": [], "waiting": null, "sent": null, "continuation": null },
+    "processing": { "log": [], "metrics": null, "changed": [], "waiting": null, "continuation": null },
     "returned": null
   }
 }
@@ -225,7 +244,8 @@ document in every layer, 13 digits.
 The record is the transport's: its `topic` is the stream it is in, and
 each move writes a new record around the same request. The request is
 self-contained: its `command`, the line as typed; who asked and where
-its answer goes; its `form`, the command as understood (`{ protocol,
+its answer goes; its `number`, none until it is admitted; its `parent`
+and `sent`; its `form`, the command as understood (`{ protocol,
 action, uri, args, flags }`), filled as it is taken in; its
 `processing`, what happened to it; what is `returned`, `done` or
 `failed`, a message in natural language, its attachments.
@@ -256,8 +276,9 @@ about, when that is not where it is executed, is an argument: `runtime/run . pac
 Its way: `haicc/inbox` → `request/pending/default` → `request/execute` →
 `request/done`, and back through `haicc/outbox` (the `haicc` plane's
 boxes over the one processing core). The inbox is taken in
-first come, first served, by a pointer to the last one taken; the
-queue in the order requests were queued. `haicc/inbox`, `haicc/outbox` and
+first come, first served, by a pointer to the last one taken, each
+request queued given its number; the queue in the order requests were
+queued. `haicc/inbox`, `haicc/outbox` and
 `request/done` only grow: streaming layers, a record under its offset
 in folders by its digits (`<layer>/17953/179531/<offset>.json`), their
 natural order the order requests arrived. Each declares it in its

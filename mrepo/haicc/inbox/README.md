@@ -15,4 +15,6 @@ look.
 
 Who drops there: the mrepo's parent directly (the child is in its view),
 the `haicc` command into the root, an mrepo into a linked one's (a
-command sent on), any sender through the drop method.
+command sent on), the runtime into its own (a subrequest's answer, picked
+up from the linked mrepo's outbox: the parent's continuation), any
+sender through the drop method.
