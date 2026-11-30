@@ -10,9 +10,9 @@ The package passed its `full` set: all 9 units, 99 of 99 tests and 659 of 659 as
 | Units | 9 of 9 passed |
 | Tests | 99 of 99 passed |
 | Asserts | 659 of 659 passed |
-| Run | 2026-11-29 10:39 UTC |
+| Run | 2026-11-30 00:00 UTC |
 | Bare | v1.36.0 |
-| Content | `5331a1e08d677542968c7344d29d13e2f8c14d1bcc8d8fa5afb7e9dd6f2c0112` |
+| Content | `5a86acb9d5aecddeb989cca26b9396cc96079bc6d08fc09198a0a5c4908d7657` |
 
 ## Units
 

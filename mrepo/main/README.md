@@ -72,8 +72,8 @@ position is a shortcut when its node has sources.
   `haicc host/swarms crud/read .`: what is left of the URI goes on with
   the command, from one local root to the next.
 - **One shortcut at a time.** A `haicc` URI that reaches a shortcut
-  among other positions, or several shortcuts, is refused, `not yet`: a
-  known issue, resolved when the query has its union.
+  among other positions, or several shortcuts, is refused, `not yet`, until the query has its
+  union (not built).
 - **Own shortcuts only.** An mrepo resolves its own; those of a linked
   mrepo are not visible from here.
 

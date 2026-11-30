@@ -27,13 +27,21 @@ the core, and the other platforms' planes, are not.
   `/haicc/inbox`, `/haicc/outbox`. Nothing checks it as it is taken in:
   internal is trusted (`base-docs-avro`, "Internal is trusted").
 - **A `reply` is an address**: the asker's plane outbox by its URI,
-  `/<uri>/haicc/outbox` (an mrepo's own lines); a request waiting on its
-  own branch, `/<uri>/execute/<key>`; the runtime's type request to the
+  `/<uri>/haicc/outbox` (an mrepo's own lines; a subrequest sent on, the
+  linked mrepo's own outbox, where the waiting parent's mrepo picks its
+  answer up); a job's, `/<uri>/execute/<key>`; the runtime's type request to the
   schema registry, `/<uri>/avro`. Beside them, `/haicc/terminal` and
   `/haicc/pair` are reply addresses of what is no mrepo (the terminal, a
-  pair's outside): `haicc` is reserved there. Routing by `reply` is not
+  pair's outside): `haicc` is reserved there. Never parsed for a parent:
+  a subrequest's parent is its `parent`. Routing by `reply` is not
   built: every reply still goes to the answering mrepo's one outbox
   (`base-docs-vision`, "Request realms").
+- **A subrequest's answer comes back through the inbox**: the runtime
+  listens on the linked mrepo's outbox, picks the completed request up
+  there by the waiting parent's confirmation (`sent.offset`), and
+  pushes it on this mrepo's inbox, the parent's plane; the intake
+  admits it as the parent's continuation (`mrepo/request`, "Commands
+  sent on").
 - **Streaming layers**: a record under its offset, in folders by its
   digits (`haicc/inbox/17953/179531/<offset>.json`), each declaring it
   in its `.layer.json`; nothing removed.

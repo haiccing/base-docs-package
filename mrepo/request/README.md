@@ -1,19 +1,41 @@
 # /request
 
 The requests, as they move. Non-atomic. A request is one document,
-named by its offset (13 digits: the milliseconds when it arrived), in
-one of the layers at a time, the same name in each; each move a commit.
+named by its offset (13 digits: the milliseconds when it arrived in its
+plane's inbox), in one of the layers at a time, the same name in each;
+each move a commit. As it is admitted into `pending/default` it is given
+its number, which names its execution branch (`mrepo/execute`).
 `done` only grows: its documents are kept in folders by the offset's
 digits, `done/17953/179531/<offset>.json` (its `.layer.json`:
 `structure`).
 
 | layer | |
 |---|---|
-| `pending/default` | waiting, in the order they arrived; a preloaded request here runs first |
+| `pending/default` | waiting, in the order they arrived; beside them the inbox's pointer, `.pointer.json`, and the number the next one is given, `.next-<number>` |
 | `execute` | a completed request, merged in from its own branch, on its way to `done` |
 | `done` | each finished request, refused ones too, in the order done: the history |
 
 An error goes into the request it happened to.
+
+## The number
+
+A request queued is given its number (`number`): never two the same in
+the mrepo, it names the request's execution branch
+(`execute/<number>/...`) and is the parent id a subrequest carries.
+
+- **Kept by name** (the human: "no need to scan ... if you put a
+  placeholder file in pending with the last or next number you can
+  resolve it with one read"; "not a document with the number within. A
+  placeholder file with encoded filename"): an empty file in
+  `pending/default`, `.next-<number>`, its name the next number; read by
+  its name, one listing; renamed to the next in the commit that queues
+  the request, as the pointer is written with it. No scan, no counter in
+  memory: after a restart the numbers go on from it.
+- **None there yet** (a fresh mrepo): the first number is 1, the
+  placeholder made with the first admission. The runtime's own: never in
+  a package.
+- **A refused request takes no number**; a continuation keeps its
+  child's.
 
 ## Flags
 
@@ -89,7 +111,7 @@ numbers are fields of their own, not entries: `processing.metrics`
 An action's entries are stored under its protocol and action:
 `crud.read.select`. A request a command was sent on to keeps its own
 entries, in that mrepo's `request/done`: linked from here
-(`processing.sent`), not copied.
+(`sent`), not copied.
 
 ## Internal requests
 
@@ -103,8 +125,10 @@ request, its `avro` layer): one that is not refused, said.
   internal is trusted: `base-docs-avro`, "Internal is trusted").
 - **Internal**: placed by the mrepo's runtime or by an action, straight to
   the handler, never through the inbox. It carries no mark: a request is
-  internal when the inbox, which keeps its history, has no record of it. A
-  preloaded request is internal too.
+  internal when the inbox, which keeps its history, has no record of it.
+- **A preloaded request is not built**: one laid into `pending/default`
+  by a package is never admitted, so it would have no number; it would
+  need its number at admission. No package preloads one.
 - **As it executes**, an internal request needs no API and does not wait
   for the service to be started. The service's own actions stay under its
   state machine, whoever asks.
@@ -148,30 +172,48 @@ there, and that mrepo's response becomes the request's result.
   through the shortcut, what is left of it goes in front, a `haicc`
   there. On the same peer that is direct: a file dropped into its
   inbox folder (`haicc/inbox`). Another peer needs dispatch, which is not built.
+- **A subrequest**: what is delivered is a request of its own there,
+  carrying its `parent`, `{ mrepo, number }` (this mrepo, this request's
+  number); its `reply` the other mrepo's own outbox,
+  `/<linked mrepo>/haicc/outbox`.
 - **Waiting**: the request's processing ends there. Its principal, on
-  its own branch, now says which child it waits for. The mrepo goes on
-  with its other requests.
-- **The response** is collected from the other mrepo's outbox folder
-  (`haicc/outbox`) and comes in through `pending/default` like any
-  request of the mrepo's own: queued under the waiting request's id,
-  addressed to it by its `reply` (`/<uri>/execute/<key>`), under an
-  offset of its own here, its key the one it had there. At the front of
-  the queue it is not begun as a request: it is added to the
-  principal's branch, and the principal is returned with it. Both move
-  on to `done`; the response is not sent anywhere else.
+  its own branch, waits (`processing.waiting`, `{ resume: false }`: a
+  command sent on passes the answer back), and says where its
+  subrequest went and its confirmation (`sent`, `{ at, mrepo, folder,
+  offset }`). The mrepo goes on with its other requests.
+- **The answer comes back through the inbox** (the human: "The answer
+  of the subrequest must find its way back to the mrepo inbox as a
+  continuation request"): the runtime listens on the other mrepo's
+  outbox (`haicc/outbox`, by `sent.folder`), picks up the completed
+  request there by the confirmation (`sent.offset`), the one whose
+  `parent` is the waiting request, and pushes it on this mrepo's inbox
+  (the runtime's way back, `mrepo-base-runtime`). The intake admits it as that
+  parent's continuation: queued, checked by the mrepo's types as any
+  record from the inbox but not by an API, not numbered, under the
+  offset this inbox gave it. At the front of the queue it is not begun
+  as a request: it is added to the parent's branch, found by
+  `parent.number`, and execute takes the parent up with it
+  (`mrepo/execute`, "Continuing a parent"). Both move on to `done`;
+  the continuation is not sent anywhere else. A second, or one whose
+  parent no longer waits, is a stray, kept in `done`; so is a completed
+  request at the inbox whose parent is not here.
 - **A job's output** (`exec.wait`, `mrepo/execute`, "Waiting"): the
-  same way, with no folder: the job's request a subrequest, its output,
-  completed, handed to the runtime as the job's promise ends and queued
-  in `pending/default` under the offset the job reserved, addressed to
-  the parent by its `reply`; the parent executed again with it; both go
-  to `done`.
+  same way into `pending/default`, not through the inbox: the job's
+  request a subrequest carrying its `parent`, its output, completed,
+  handed to the runtime as the job's promise ends and queued under the
+  offset the job reserved; the parent, waiting `{ resume: true }`,
+  executed again with it; both go to `done`.
+- **Not from a boot hook line**: it hangs the boot, a known issue
+  (`base-docs-hdlc`, `known-issues`).
 - **Checked by the mrepo that executes it**: the command that follows is
   interpreted and checked where it lands.
 
 ```json
 { "command": "haicc host info/get haiccing",
   "form": { "protocol": "haicc", "action": "goto", "uri": ["main", "host"], "args": ["info/get", "haiccing"] },
-  "processing": { "waiting": null, "sent": { "at": "host", "mrepo": "local/host", "offset": 1795400000002 } },
+  "number": 12,
+  "sent": { "at": "host", "mrepo": "local/host", "folder": "../local/host", "offset": 1795400000002 },
+  "processing": { "waiting": null },
   "returned": { "status": "done", "message": "haiccing: ...", "attachments": [] } }
 ```
 
