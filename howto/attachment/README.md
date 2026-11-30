@@ -45,8 +45,11 @@ tools/bare tools/package-test.js haiccing/<pkg>
 - **A type the reader does not hold**: the attachment's name and type
   are there, it is passed on untouched; its value is refused, said.
 - **Where it is done**: `mrepo-base-request`, `lib/attachment.js`
-  (`wrapped`, `opened`), used by the execution; the actions that
-  attach a value: `avro-registry/get`, its schema a text; `info/get`,
-  its page.
+  (`wrapped`, `opened`), used by the execution; the action that
+  attaches a value: `info/get`, its page. `avro-registry/get` hands its
+  wrapper already built, its schema of the registry's own type
+  (`haiccing/base-component-avro-registry/schema`), by a fixed writer:
+  the bootstrapping exception (nothing preloaded to write it by).
 - **Shown by the `haicc` command**: `Attached: <name> (<type>)`, content
-  of one of AVRO's own types below it, readable; any other its size.
+  of one of AVRO's own types below it, readable; any other its size
+  (the registry's schema among them).

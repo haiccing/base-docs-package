@@ -10,33 +10,41 @@ types, variants"):
 
 | folder | |
 |---|---|
-| `types/` | the types the mrepo holds, a file a type at its URI: `types/<org>/<package>/<name>.avsc`; the runtime's preload laid in at deploy ("Its types"), any other requested of the schema registry where a value is written by it, committed as requested (for now) |
+| `types/` | the types the mrepo holds, a file a type at its URI: `types/<org>/<package>/<name>.avsc`; none laid in at deploy ("Its types"), each requested of the schema registry where a value is written by it, committed as requested (for now) |
 | `registry/` | the link to the schema registry, what a type not held is asked through: `link.json`, `{ "uri": "local/avro-registry" }`; a package's setup, from the package that defines the mrepo only; the registry has none |
-| `variants/` | a variant where it is in use, `variants/<position>`, the position as it is addressed (`variants/haicc/inbox`): the type in use there by its URI, the structure registered on that topic for code that does not know it (`base-docs-avro`, "Data shapes"); not there yet |
+| `variants/` | a variant where it is in use, `variants/<position>.json`, the position as it is addressed (`variants/haicc/inbox.json`): `{ "type": <URI> }`, the type of what is there, the structure registered at that position for code that does not know it (`base-docs-avro`, "Data shapes"); a package's setup, today the runtime package's alone: the three request topics' (`haicc/inbox`, `haicc/outbox`, `request/done`, each `haiccing/base-package-runtime/request/record`), the runtime layer's (`runtime/identity`, `.../identity/record`; `runtime/service-state`, `haiccing/base-package-service/service-state/record`; `runtime/hooks`, `.../hook/script`); none for `request/pending/default` nor `request/execute`, folders; read by nothing at runtime |
 
 ## Its types
 
-- **The runtime's preload**, what it lays in to bootstrap (the human,
-  2026-11-29: "Runtime head to preload some types, don't try to avoid
-  it. That is bootstrapping"): the runtime package's own three,
-  `types/haiccing/base-package-runtime/record.avsc`, `request.avsc`,
-  `attachment.avsc`, and the registry's
-  `haiccing/base-component-avro-registry/schema`, what an mrepo reads
-  the registry's answers by, the one type not its own (of it in the
-  set, the human: "Of course I agree, it is consistent"). Files in the
-  runtime package's `mrepo/avro/types/`, laid in by its setup as the
-  mrepo is deployed: there before its runtime's first record. The one
-  exception (the human: "The runtime three is an exception for
-  bootstrapping a deployment into action"; 2026-11-29, as all type and
-  variant resolution is to be done the same way: "Not: the runtime
-  three, but: the runtime how many it takes is an exception"): no other
-  package's types are laid in at deploy. Not built: today the three;
-  the registry's type when variants are laid in. Today the three are
-  also what the inbox checks a record by, a check that goes with the
-  laying in of variants (`base-docs-avro`, "Internal is trusted").
-- **Dynamic** (the human: "that layer has to be dynamic"): any other
-  type is asked of the schema registry, the authoritative point for
-  schemas, and kept here once given. Requested where a value is written
+- **Nothing preloaded** (the human, 2026-11-30: "if we have 'rigid'
+  code for the 'bootstrapping' schemas then none need preloading ...
+  Hardcoding avoids the need. And the platform has a clear separation
+  between build time and runtime type checking"; `base-docs-avro`,
+  "Build time and runtime apart"): the bootstrapping structures (the
+  record, the request, an attachment's wrapper, the registry's answer)
+  are fixed in code, checked against their declared types at build
+  time. Earlier: "The runtime three is an exception for bootstrapping a
+  deployment into action"; "the runtime how many it takes is an
+  exception" (2026-11-29); as many as it takes is none. Built: no
+  package lays types into the layer (the structure check refuses
+  `mrepo/avro/types/`); the inbox checks no type (`base-docs-avro`,
+  "Internal is trusted"); the registry's answer read by a fixed reader
+  (`mrepo-base-runtime`, `schemaRead`).
+- **There is always bootstrapping** (the human, 2026-11-27: "the line
+  in the vision is post boot / post runtime commissioning. There is
+  always going to be bootstrapping"), and nothing in place for it (the
+  human, 2026-11-27, of a skeleton schema registry and type folders put
+  in place before the registry's deploy: "Do we still need the
+  skeleton? I don't think so"): a runtime needs nothing in place to
+  start; what it bootstraps by is fixed in its code.
+- **Dynamic** (the human: "that layer has to be dynamic"; 2026-11-27:
+  "don't forget the caching of types, in the avro layer of the mrepo
+  (applies to all mrepos)"): any other type is asked of the schema
+  registry, the authoritative point for schemas, and kept here once
+  given. A single pathway (the human, 2026-11-26: "I prefer a single
+  pathway once the schema aware code is running"): a type comes from
+  the registry, always; no second route through an mrepo's own
+  packages, no fallback. Requested where a value is written
   (`mrepo-base-runtime`, `requestTypes`); reading a value of a type not
   held is not built yet.
 
@@ -44,10 +52,12 @@ types, variants"):
 
 - **Local**: `mycelium-git` keeps the layer on this machine's disk
   under every storage (`isLocal`).
-- **No folder is empty**: `variants/` comes with what fills it.
+- **No folder is empty**: `variants/` comes with what fills it; `types/`
+  with the first type requested.
 - **The mrepo's internal use** (the human, 2026-11-28: "the avro layer
   is for mrepo internal use. The cached data gets checkpointed, other
   data (like variants) is committed"): types cached from the registry
   checkpointed, variants committed. The rules for checkpointing and
   committing are a later piece of work, once the functionality runs.
-- **The design**: `base-docs-vision`, "Type system" and "Solutions".
+- **The design**: `base-docs-vision`, "Type system"; the boot's
+  layers and stages, `base-docs-haicc`, `boot`.

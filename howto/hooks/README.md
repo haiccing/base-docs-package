@@ -40,7 +40,8 @@ The script, [steps.haicc](steps.haicc): each line as typed after `haicc`, what i
 
 ## Notes
 
-- **A `boot` line that fails stops the runtime**: nothing taken in, why
+- **A `boot` line that fails stops the runtime** (the human,
+  2026-11-27: "bail out with failure, stop runtime"): nothing taken in, why
   written beside its repository (`runtime.failed`), its process ended,
   exit 1; what put the mrepo in place (the boot, a deploy) fails with
   it.

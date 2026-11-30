@@ -117,8 +117,10 @@ entries, in that mrepo's `request/done`: linked from here
 
 A request comes from the inbox (`haicc/inbox`), or from the mrepo
 itself. Either way it passes one handler into `pending/default`. What comes from the inbox
-is checked first by the mrepo's types, strictly (the record and the
-request, its `avro` layer): one that is not refused, said.
+is taken as it is written, no type checked (internal is trusted:
+`base-docs-avro`, "Internal is trusted"); one that does not read, or
+holds no request (no value), is refused, completed failed with the
+error inside, said.
 
 - **From the inbox**: the handler validates it: offered by its API. Its
   record's topic is not checked (the plane's position, `/haicc/inbox`;
@@ -128,7 +130,8 @@ request, its `avro` layer): one that is not refused, said.
   internal when the inbox, which keeps its history, has no record of it.
 - **A preloaded request is not built**: one laid into `pending/default`
   by a package is never admitted, so it would have no number; it would
-  need its number at admission. No package preloads one.
+  need its number at admission. No package preloads one; nothing checks
+  for one (`pending/default` a folder, no declared constraints).
 - **As it executes**, an internal request needs no API and does not wait
   for the service to be started. The service's own actions stay under its
   state machine, whoever asks.
@@ -188,8 +191,8 @@ there, and that mrepo's response becomes the request's result.
   request there by the confirmation (`sent.offset`), the one whose
   `parent` is the waiting request, and pushes it on this mrepo's inbox
   (the runtime's way back, `mrepo-base-runtime`). The intake admits it as that
-  parent's continuation: queued, checked by the mrepo's types as any
-  record from the inbox but not by an API, not numbered, under the
+  parent's continuation: queued, no type checked, as any record from
+  the inbox, and not checked by an API, not numbered, under the
   offset this inbox gave it. At the front of the queue it is not begun
   as a request: it is added to the parent's branch, found by
   `parent.number`, and execute takes the parent up with it
