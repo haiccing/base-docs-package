@@ -153,6 +153,7 @@ package, when it is brought over.
   .git/          its layers
   haicc/inbox/   input through the filesystem: a record written here is committed
   haicc/outbox/  output: each record committed is written here too (there from the start)
+  xpath/log/     the XPath log: an XPathRequest completed, written here, committed at a checkpoint
   packages/      its packages, hard linked, for Bare to run
   runtime.sock   its runtime's local connection (status, stop)
   runtime.failed why its runtime bailed out as it started (its boot hook failed); gone at its next start
