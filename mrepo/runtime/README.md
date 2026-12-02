@@ -61,7 +61,9 @@ declared variant of `script`, its type naming its handler, the
 runtime), its variant `avro/variants/runtime/hooks`,
 `.../hooks/record`. Made as they are laid from the defining package's
 files, `mrepo/runtime/hooks/<transition>.haicc`, one record (`runtime/lay`
-replaces the document the same way); read by its latest (`hookOf`).
+replaces the document the same way); read by its latest (`hookOf`: a
+service transition's through `exec.xpath`, the runtime's own at its
+start hardcoded).
 
 ```
 mrepo/runtime/hooks/boot.haicc           protocol/activate . info

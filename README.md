@@ -252,6 +252,7 @@ line or right above it: `// log: ...`, `// catch: ...`, `// console: ...`,
   "type": "module",
   "main": "run.js",
   "modules": ["<org>/<module>"],
+  "principal": ["<org>/<module>"],
   "template": { "repository": "haiccing/base-docs-package", "commit": "<commit>" },
   "scripts": { "test": "bare test/run.js" }
 }
@@ -259,6 +260,17 @@ line or right above it: `// log: ...`, `// catch: ...`, `// console: ...`,
 
 `modules`: our modules the unit starts from; what they use is worked out
 from them ("Modules", above).
+
+`principal`: the modules this package is the principal of, the one
+package each is implemented for, chosen by its function, not by who
+lists it (the human, 2026-12-01: "One to level package. Because of the ring dependencies they can be placed in the wrong package as far as their concern. Let's choose together if you can't figure out which is best functionality wise. You can register them in the package as principal."): a protocol's module its protocol's package; the
+engine, the request plane, the execution, XPath, storage and encoding,
+AVRO's engine, URIs, the p2p layer, the runtime package's (until a
+package of their own is brought over: XPath's, AVRO's); the package
+check, this template's. Every module an active package carries has
+exactly one, a module the package carries (the code check); a change
+to a module is tested by its principal's ring (`base-docs-hdlc`,
+"Validation").
 
 `platform`: a platform's package only, the organisation of its
 components (`"platform": "splectral"`; `base-docs-haicc`, "Platforms").

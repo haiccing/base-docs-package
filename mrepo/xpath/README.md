@@ -17,7 +17,7 @@ concerns"). Non-atomic, on disk. Its first layer:
   as subtype?"): its value the `XPathRequest`'s history
   (`haiccing/base-package-runtime/xpath-request`, the request that made
   it named in it), the record the composed
-  `haiccing/base-package-runtime/xpath-request/record`, the topic's
+  `haiccing/base-package-runtime/xpath-request/stream/record`, the topic's
   variant; a request that made several, several records. Built
   (2026-12-01), for those made through `exec.xpath`: the request it is of (its
   mrepo, its offset, its number) and its command; the logical query and

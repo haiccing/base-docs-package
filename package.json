@@ -10,6 +10,9 @@
     "pear-full-square/mrepo-base-info",
     "pear-full-square/pkgm-base-check"
   ],
+  "principal": [
+    "pear-full-square/pkgm-base-check"
+  ],
   "scripts": {
     "test": "bare test/run.js"
   }

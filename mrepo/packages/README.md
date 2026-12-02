@@ -22,10 +22,13 @@ deploy writes it: `place`, a record appended at each deploy and each
 boot), its packages an array in deploy order, each `{ name, sha256, id,
 entries, addons }`; each field's reader named in the type (`id`,
 `addons`: read by nothing yet). Read by its latest record
-(`mrepo-base-request`'s `manifestOf`): the runtime's protocols, its
-`runtime/run` (its situ a map by name, as before), the boot's origin,
-the registry's sources, `info/extract`, `haicc/mrepos`, the boot
-program on a second boot.
+(`mrepo-base-request`'s `manifestOf`, by what it is given): through
+`exec.xpath` by the actions, `runtime/run` (its situ a map by name, as
+before), the boot's origin, the registry's sources, `info/extract`;
+hardcoded by the runtime's own, the runtime's protocols at its start,
+the boot program on a second boot; and by `haicc/mrepos`, an action
+reading another mrepo's repository (reads of another mrepo: not built
+through XPath yet).
 
 - **Sources**, in order, the first that has a package wins: `folder
   <path>`, local and offline. Other sources, such as GitHub, are not built
