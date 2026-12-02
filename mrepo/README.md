@@ -39,8 +39,9 @@ mrepo/
   below. Hidden, as everything a container keeps beside its data: a name
   starting with a dot is no URI's, so a query never selects it and
   nothing from outside can name it. The hidden names there are:
-  `.layer.json`, a node's `.node.json` and `.shortcuts.json`, a streaming
-  folder's `.lock`, a consumer's `.pointer.json`; any other
+  `.layer.json`, a node's `.node.json` (until a node's data is
+  records), a position's `.keep` (empty: it keeps the folder in git), a
+  streaming folder's `.lock`, a consumer's `.pointer.json`; any other
   fails a package's structure check. Beside them in
   `request/pending/default` the runtime keeps its own, `.next-<number>`,
   the number the next request admitted is given: never in a package.
@@ -66,8 +67,10 @@ mrepo/
   concern (`avro` among them) are written by internal handlers only
   (the runtime's, laying, commissioning), never opened to a request. A
   deploy action that creates a link calls the runtime's internal
-  handler for its variant, `exec.runtime.variant(position, type)` (and
-  its removal: `type` null).
+  handler for its structure (the human, 2026-12-01: "Choose the option
+  that best fits happy path execution"), `exec.runtime.link(position,
+  mrepo)`: the variant there naming `link` and the shortcut beside it,
+  `{ mrepo }`, written in one commit; `mrepo` null removes both.
 - No log of its own: a request is its own record, its `log` in it,
   `request/done` the history. What the physical side did for it is
   apart, in the `xpath` layers.
@@ -99,9 +102,10 @@ this machine's own.
 An mrepo is a folder, `<dir>`. The first, the boot mrepo, put in place by
 `base-component-boot`, is `<work>/mrepos/boot/`; every other is placed by its
 unique URI, side by side with it: `<work>/mrepos/<unique URI>/` (the
-host: `mrepos/local/host/`). The mrepo that deployed it has a node for it
-in `main`, a shortcut: the link, nothing of its data; the variant at
-that mount point naming `link`; and the link in its `links` layer's
+host: `mrepos/local/host/`). The mrepo that deployed it has its
+position in `main`, a folder kept by an empty `.keep`, nothing of its
+data; in its `avro` layer the variant at that mount point naming `link`
+and its shortcut; and the link in its `links` layer's
 index, at its mount point: where it is on this machine: the managing
 mrepo's, in forward visibility only. The install's registry, for its system
 administration, is the work folder's `mrepos/` itself, made at the
@@ -116,13 +120,14 @@ then its name (`<swarm>/<peer>`). What the boot mrepo creates is
 A request is addressed to it by it (`to`), and an answer to its plane
 outbox (`/local/host/haicc/outbox`); its boxes' records' topics are the
 plane's positions (`/haicc/inbox`, `/haicc/outbox`: [haicc](haicc/)). An mrepo deployed
-below `main` is in its parent's namespace, unless a node above it says
-it is a namespace (its kind), the nearest:
+below `main` is in its parent's namespace, unless a node above it is a
+namespace by its kind, the type its variant names in the `avro` layer
+(`base-docs-haicc`, "kind"), the nearest:
 
-- **A swarm**, `{"kind":"swarm"}`: its name the namespace. A swarm's peer
+- **A swarm**, `haiccing/base-package-swarm/swarm`: its name the namespace. A swarm's peer
   is deployed at `swarms/<swarm>/<name>`, below its swarm's node:
   `swarm-1/peer-1`, placed at `<work>/mrepos/swarm-1/peer-1/`.
-- **A `howtos` node**, `{"kind":"howtos"}`: the root of a namespace, the
+- **A `howtos` node**, `haiccing/base-package-howto/howtos`: the root of a namespace, the
   path below it the unique URI; a how-to's key, `<org>/<package>/howto/<name>`,
   then its mrepo's name: `howtos/haiccing/base-package-crud/howto/query/boot`
   is `haiccing/base-package-crud/howto/query/boot`, placed at
@@ -352,9 +357,10 @@ of, in order.
    the packages manifest appended (`mrepo/packages`).
 4. **Its runtime started**, from its own `packages/`, by its folder:
    `bare <dir>/packages/haiccing/base-package-runtime.bundle <dir>`.
-5. **Its link at its mount point**, in the parent: in its `main`, at its
-   position, a node and its shortcut; the variant there naming `link`,
-   by the runtime's internal handler; its link in the parent's links'
+5. **Its link at its mount point**, in the parent: in its `main`, its
+   position, a folder kept by an empty `.keep`; in its `avro` layer the variant there naming
+   `link` and its shortcut, by the runtime's internal handler
+   (`exec.runtime.link`); its link in the parent's links'
    index (`mrepo/links`). In fact first, committed, then completed as
    the deploy goes on.
 
