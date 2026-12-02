@@ -89,7 +89,9 @@ haicc host crud/read done/* --flags layer=request
   with the command, down the chain, as any flag.
 - **What is offered there** is what each protocol's config says, as at
   `main`: no door is closed with the layer.
-- **A record is a file**: `crud/read` answers with its document.
+- **A record is a data change record**: `crud/read` answers with it,
+  its value attached by its type (`headers.valueType`), a tombstone said
+  as none.
 
 ## The log
 
@@ -107,7 +109,7 @@ numbers are fields of their own, not entries: `processing.metrics`
 | `debug` | `--flags log=debug`: its internals too, and the boundary's own steps (`train.*`) |
 
 An action's entries are stored under its protocol and action:
-`crud.read.select`. A request a command was sent on to keeps its own
+`crud.read.query`. A request a command was sent on to keeps its own
 entries, in that mrepo's `request/done`: linked from here
 (`sent`), not copied.
 
