@@ -39,8 +39,7 @@ mrepo/
   below. Hidden, as everything a container keeps beside its data: a name
   starting with a dot is no URI's, so a query never selects it and
   nothing from outside can name it. The hidden names there are:
-  `.layer.json`, a node's `.node.json` (until a node's data is
-  records), a position's `.keep` (empty: it keeps the folder in git), a
+  `.layer.json`, a position's `.keep` (empty: it keeps the folder in git), a
   streaming folder's `.lock`, a consumer's `.pointer.json`; any other
   fails a package's structure check. Beside them in
   `request/pending/default` the runtime keeps its own, `.next-<number>`,
@@ -129,11 +128,11 @@ namespace by its kind, the type its variant names in the `avro` layer
   `swarm-1/peer-1`, placed at `<work>/mrepos/swarm-1/peer-1/`.
 - **A `howtos` node**, `haiccing/base-package-howto/howtos`: the root of a namespace, the
   path below it the unique URI; a how-to's key, `<org>/<package>/howto/<name>`,
-  then its mrepo's name: `howtos/haiccing/base-package-crud/howto/query/boot`
-  is `haiccing/base-package-crud/howto/query/boot`, placed at
-  `<work>/mrepos/haiccing/base-package-crud/howto/query/boot/`.
+  then its mrepo's name: `howtos/haiccing/base-package-crud/howto/notes/boot`
+  is `haiccing/base-package-crud/howto/notes/boot`, placed at
+  `<work>/mrepos/haiccing/base-package-crud/howto/notes/boot/`.
   What that mrepo deploys is in its namespace, beside it
-  (`.../howto/query/host`), a swarm's peers too.
+  (`.../howto/notes/host`), a swarm's peers too.
 
 **The rule**: a unique URI is never a prefix of another's (`swarm-1` is a
 prefix of `swarm-1/peer-1`, and no mrepo): no mrepo's folder inside

@@ -8,52 +8,52 @@ outside, `main` is all of an mrepo that a request can name.
 
 ## Nodes
 
-Structure in `main` is made of nodes. A node is a position, a folder;
-what it is, its kind, is structure in the `avro` layer; its data, today,
-a document under a hidden name (a name starting with a dot is no URI's,
-so nothing from outside can name it).
+Structure in `main` is made of nodes. A node is a position, a folder,
+kept in git by an empty hidden file, `.keep` (a name starting with a dot
+is no URI's); what it is, its kind, is structure in the `avro` layer;
+its data, records: a topic's, in its folder.
 
 ```
 /main/swarms/.keep                               (empty)
 /main/swarms/swarm-1/.keep                       (empty)
 /avro/variants/main/swarms/swarm-1.json          { "type": "haiccing/base-package-swarm/swarm" }
-/main/swarms/swarm-1/.node.json                  { "size": 3 }   (its data, until crud)
+/main/notes/.keep                                (empty)
+/avro/variants/main/notes.json                   { "type": "<a note's type>/record" }
+/main/notes/1796202977583.json                   { ..., "value": { "text": "buy milk", "state": "new" } }
 ```
 
-- **`.node.json`**: the node's document, its data, until a node's data
-  is records (below).
-- **Made, read and removed by `crud`**: `crud/create swarms/swarm-1`
-  makes the node and every node above it (crud, parked, writes a kind
-  in the document still: `base-docs-hdlc`, `known-issues`).
-- **A node's children** are the folders in it.
-- **Built** (2026-12-02; the human, 2026-12-02: "yes, structure in avro; But not all nodes may need structure information"): a node's existence and kind are
-  structure, in the `avro` layer: a node that needs it has a variant at
+- **A folder has no document**: `.node.json` is retired with crud
+  (the human, 2026-12-02: "retire .node.json with this step"; "wait with query into data ( that is boundary crossing ) unless you really need it now"; "start with simple create, read and delete of data change records"); a node's data is its topic's records; a query reading a node's
+  data from its position (`swarms/*[state='started']`, its latest
+  record's value) waits (a boundary crossed). Filters on a topic's
+  records, by their data, are a query's (`notes/*[value/text='a']`).
+- **Its kind, structure** (the human, 2026-12-02: "yes, structure in avro; But not all nodes may need structure information"; built 2026-12-02): a node that needs it has a variant at
   its position naming its type (a swarm's,
   `haiccing/base-package-swarm/swarm`; a `howtos` node's,
-  `haiccing/base-package-howto/howtos`: the human, 2026-12-02: "the URIs are ok, go ahead with them"); one that
-  needs none has none, a plain position.
-- **A position is a folder** (the human, 2026-12-02: "find a way to have a folder, even if it means empty hidden file"; "We need a simple design"; built 2026-12-02): a position
-  the structure makes (a link's, a deploy's) still has its folder in
-  its layer, kept in git by an empty hidden file, `.keep`, so the walk
-  finds positions as it does, by their folders. A node with a kind, the
-  same: its variant and its folder (a variant with no folder is not seen
-  by the walk).
-- **A node's data, records in its own folder** (the human, 2026-12-02: "(a), decide now, build with crud"; "node.json may contain data beyond structure. A node is not only a structural feature when linked, it has also data properties beyond structure and pure mrepo. So in principal it is a split between data and structure (and even possibly a duplication between the two)";
-  decided, built with crud): what `.node.json` holds splits between
-  structure (the `avro` layer) and data, possibly overlapping. A node's
-  data is a flat topic in its folder, its records named by their
-  offset (13 digits), the latest its document, a tombstone none; its
-  child nodes are the folders beside them, a node's name always
-  starting with a letter. A linked node has data of its own beside its
-  structure. Until crud is brought over, the walk reads `.node.json`
-  as before.
-
-```
-/avro/variants/main/swarms/swarm-1.json        { "type": "<a swarm's type>" }
-/main/swarms/swarm-1/1796000000000.json        { ..., "value": { "size": 3 } }
-/main/swarms/swarm-1/nodes/                    its child nodes
-```
-
+  `haiccing/base-package-howto/howtos`: the human, 2026-12-02: "the URIs are ok, go ahead with them"); one that needs none has
+  none, a plain position. A node's kind is written by the package that
+  owns it (the swarm's, the how-to's), through the runtime's internal
+  handler; never by `crud`.
+- **A position is a folder** (the human, 2026-12-02: "find a way to have a folder, even if it means empty hidden file"; "We need a simple design"; built 2026-12-02): a position the structure makes (a
+  link's, a deploy's, a topic's) has its folder in its layer, kept by
+  `.keep`, so the walk finds positions by their folders. A node with a
+  kind, the same: its variant and its folder (a variant with no folder
+  is not seen by the walk).
+- **Its data, records in its own folder** (the human, 2026-12-02: "(a), decide now, build with crud"; "node.json may contain data beyond structure. A node is not only a structural feature when linked, it has also data properties beyond structure and pure mrepo. So in principal it is a split between data and structure (and even possibly a duplication between the two)";
+  decided; its data built with crud): what `.node.json` held
+  splits between structure (the `avro` layer) and data, possibly
+  overlapping. A node's data is a flat topic in its folder, its variant
+  a record type (`<type>/record`), its records named by their offset
+  (13 digits), the latest its data, a tombstone none. Not built: its
+  child nodes as the folders beside them (the walk reads a topic's
+  position as its records only); a linked node's data of its own.
+- **Added to by `crud`** (the human, 2026-12-02: "(a), crud plain nodes only, It is deploy that creates mrepo links, other ways of linked data haven't been decided yet, not in scope"): crud adds data change records to a topic
+  that exists, its structure in place (laid by the package that
+  defines the mrepo); it makes no position, no topic, no link, gives no
+  node a kind. `crud/create notes '{"text":"buy milk"}'` adds a record,
+  its value resolved to the topic's type; `crud/delete notes` a
+  tombstone; `crud/read notes/*` reads them (`base-package-crud`).
+- **A node's children** are the folders in it.
 
 ## Shortcuts
 
@@ -81,8 +81,8 @@ internal handler; in `main`, its folder:
   is, the package it came from and its runtime's process, is in its
   [links](../links/) layer, at its mount point (`main/<position>`).
 - **Managed by the boot protocol**: `boot/deploy` makes the position (its
-  folder, `.keep`) and its link, `boot/teardown` removes both. Deleting the node with `crud`
-  removes the link, not the mrepo it leads to.
+  folder, `.keep`) and its link, `boot/teardown` removes both: a link
+  is the deploy's alone, `crud` does not make or remove one.
 
 ## Resolving
 
@@ -91,9 +91,12 @@ position is a link when its variant names `link`, a mandatory chunk
 end (`base-docs-xpath`, "Shortcuts").
 
 - **A URI is a query.** It names one node, or selects several: a `*`
-  for every child, a filter for the nodes whose document it holds for:
-  `swarms/*[state='started']`. A leaf in a filter is a key of the
-  node's document; a URI can go on inside a document, to a value there.
+  for every child, a filter for those it holds for: a topic's records
+  by their offset (`notes/*[@offset>=1796202977583]`), positions in a
+  plain tree (`swarms/*[2]`). A leaf in a filter is a key of a file's
+  document, a record's among them (`notes/*[value/text='a']`); a URI can
+  go on inside one, to a value there. A folder has no document; reading
+  a node's data from its position waits.
   A key is written in its URI form, in a filter too: `publicKey` is
   `public-key`; a capital there is no valid URI. A list in a document
   is a child that repeats: `tags` is every item, `tags[2]` the second;
@@ -109,7 +112,7 @@ end (`base-docs-xpath`, "Shortcuts").
   a link, nothing that is local to a machine.
 - **A shortcut stops it.** What is below a shortcut, and its document,
   is in the mrepo it leads to. A command's own URI does not run through
-  one: `crud/read host/swarms` is refused, with the way across. The way
+  one: `crud/read host/swarms` reads nothing past `host`. The way
   across is `haicc`: `haicc host crud/read swarms`, or
   `haicc host/swarms crud/read .`: what is left of the URI goes on with
   the command, from one local root to the next.
