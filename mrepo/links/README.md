@@ -3,11 +3,16 @@
 Every link of this mrepo, one topic, the index: what this machine knows of each. Atomic. For the mrepo's own use.
 
 In every mrepo (`base-package-runtime` brings the layer and its index's
-type). `main` holds what is needed to show a link, the shortcut: which
-mrepo, and the link's key; `main` replicates. Everything needed to
-manage the link is in the index, and stays on this machine.
+type). Everything needed to manage a link is in the index, and stays
+on this machine; the shortcut, what shows it, is structure data in the
+`avro` layer, at its position.
 
 ## The index
+
+The shortcut at a position, `avro/shortcuts/main/<position>.json`, the
+mrepo's URI; a link found by its mount, one link a mount; no key
+(2026-12-01). Replication is not in scope (the human: "replication is
+not in scope").
 
 Built (2026-11-30): a link is at its mount point, in
 whichever layer, the variant at that location naming its type
@@ -68,7 +73,6 @@ generate it is not built. A record of the index, its value a
     { "mount": "avro/registry/link", "uri": "local/avro-registry" },
     {
       "mount": "main/host",
-      "key": "<key>",
       "uri": "local/host",
       "at": "host",
       "how": "deployed",
@@ -87,14 +91,13 @@ generate it is not built. A record of the index, its value a
 Each field's reader, as the `link` type names it:
 
 - `mount`: its mount point's URI, what it is identified by in the
-  index: read by the helper (`relink`), by `linked` and `haicc/mrepos`
+  index, one link a mount: read by the helpers (`relinked`, `mountedAt`:
+  XPath's walk at a link, the boot protocol's child) and `haicc/mrepos`
   (`main`'s links only).
-- `key`: the link's own, the one its shortcut in `main` names: read by
-  `linked` (a shortcut's link), redeploy (the link keeps its key).
 - `uri`: the linked mrepo's unique URI: read by the runtime's request
   for a type (the registry link), `haicc/mrepos`.
-- `at`: the position in `main` that links to it, while the shortcut in
-  `main` uses it: read by `haicc/mrepos`.
+- `at`: the position in `main` that links to it: read by
+  `haicc/mrepos`.
 - `how`: how the link came about: `deployed` here, by the boot protocol;
   `container`: the mrepo's replica in a container, made by the
   container protocol: read by teardown, redeploy.
@@ -112,13 +115,14 @@ Each field's reader, as the `link` type names it:
 - **Written by a setup and the boot protocol**: the defining package
   lays the index; `boot/deploy` adds its link (its index written again
   as the deploy goes on), `boot/teardown` removes it, `boot/redeploy`
-  does both. Read by its latest record (`mrepo-base-xpath`: `links`,
-  `linked`, `linkOf`; `mrepo-base-boot`'s `child`; `haicc/mrepos`), a
-  tombstone none.
+  does both, each on its latest read through `exec.xpath` (`latestOf`).
+  Read by its latest record: XPath's walk at a link, by itself; the
+  boot protocol's `child`, through `exec.xpath`; `haicc/mrepos`, of
+  another mrepo, hardcoded; a tombstone none.
 - **Where a shortcut leads** is read here: a command sent on at a
   shortcut goes to the folder its link names.
-- **Not keyed on the mrepo's URI**: a link is found from its shortcut by
-  its key, and from an mrepo or a position by what the index says, in
+- **Not keyed on the mrepo's URI**: a link is found by its mount, and
+  from an mrepo or a position by what the index says, in
   the record form (`*/value/links[uri='local/host']`,
   `*/value/links[at='host']`): the mrepo's own lookups, either way. A
   query over the topic reads all its records, not its latest

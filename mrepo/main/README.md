@@ -8,45 +8,87 @@ outside, `main` is all of an mrepo that a request can name.
 
 ## Nodes
 
-Structure in `main` is made of nodes. A node is a folder holding its
-document under a hidden name; a name starting with a dot is no URI's, so
-nothing from outside can name it.
+Structure in `main` is made of nodes. A node is a position, a folder;
+what it is, its kind, is structure in the `avro` layer; its data, today,
+a document under a hidden name (a name starting with a dot is no URI's,
+so nothing from outside can name it).
 
 ```
-/main/swarms/.node.json               {}
-/main/swarms/swarm-1/.node.json       { "size": 3 }
+/main/swarms/.keep                               (empty)
+/main/swarms/swarm-1/.keep                       (empty)
+/avro/variants/main/swarms/swarm-1.json          { "type": "haiccing/base-package-swarm/swarm" }
+/main/swarms/swarm-1/.node.json                  { "size": 3 }   (its data, until crud)
 ```
 
-- **`.node.json`**: the node's document, `{}` when it was given no
-  value. It is also what keeps the folder in git.
+- **`.node.json`**: the node's document, its data, until a node's data
+  is records (below).
 - **Made, read and removed by `crud`**: `crud/create swarms/swarm-1`
-  makes the node and every node above it.
-- **A node's children** are the folders in it that hold a document.
+  makes the node and every node above it (crud, parked, writes a kind
+  in the document still: `base-docs-hdlc`, `known-issues`).
+- **A node's children** are the folders in it.
+- **Built** (2026-12-02; the human, 2026-12-02: "yes, structure in avro; But not all nodes may need structure information"): a node's existence and kind are
+  structure, in the `avro` layer: a node that needs it has a variant at
+  its position naming its type (a swarm's,
+  `haiccing/base-package-swarm/swarm`; a `howtos` node's,
+  `haiccing/base-package-howto/howtos`: the human, 2026-12-02: "the URIs are ok, go ahead with them"); one that
+  needs none has none, a plain position.
+- **A position is a folder** (the human, 2026-12-02: "find a way to have a folder, even if it means empty hidden file"; "We need a simple design"; built 2026-12-02): a position
+  the structure makes (a link's, a deploy's) still has its folder in
+  its layer, kept in git by an empty hidden file, `.keep`, so the walk
+  finds positions as it does, by their folders. A node with a kind, the
+  same: its variant and its folder (a variant with no folder is not seen
+  by the walk).
+- **A node's data, records in its own folder** (the human, 2026-12-02: "(a), decide now, build with crud"; "node.json may contain data beyond structure. A node is not only a structural feature when linked, it has also data properties beyond structure and pure mrepo. So in principal it is a split between data and structure (and even possibly a duplication between the two)";
+  decided, built with crud): what `.node.json` holds splits between
+  structure (the `avro` layer) and data, possibly overlapping. A node's
+  data is a flat topic in its folder, its records named by their
+  offset (13 digits), the latest its document, a tombstone none; its
+  child nodes are the folders beside them, a node's name always
+  starting with a letter. A linked node has data of its own beside its
+  structure. Until crud is brought over, the walk reads `.node.json`
+  as before.
+
+```
+/avro/variants/main/swarms/swarm-1.json        { "type": "<a swarm's type>" }
+/main/swarms/swarm-1/1796000000000.json        { ..., "value": { "size": 3 } }
+/main/swarms/swarm-1/nodes/                    its child nodes
+```
+
 
 ## Shortcuts
 
 A shortcut is a node whose data originates elsewhere: another mrepo,
-linked at that position. Its sources are beside its document:
+linked at that position. It is structure data (the human, 2026-12-01:
+"just removing the .shortcut.json is probably wrong. It is structure
+data and needs transferring to the avro layer"), registered in the
+`avro` layer at its position, `avro/shortcuts/main/<position>.json`,
+`{ "mrepo": <its unique URI> }`, beside the variant there naming `link`
+([avro](../avro/)), both written in one commit by the runtime's
+internal handler; in `main`, its folder:
 
 ```
-/main/host/.node.json                 {}
-/main/host/.shortcuts.json            [{ "mrepo": "local/host", "link": "<key>" }]
+/main/host/.keep                         (empty)
+/avro/variants/main/host.json            { "type": "haiccing/base-package-runtime/link" }
+/avro/shortcuts/main/host.json           { "mrepo": "local/host" }
 ```
 
-- **A list**: each entry a source, by its unique URI, with its link's
-  key. One is in use: a child deployed there.
+- **One link a mount** (the human: "Currently one link per mount, that
+  will be extended to more when we implement data layers"): a child
+  deployed there. The link's key is gone (the human: "keep or drop if
+  not used yet, don't guess the future").
 - **What is needed to show the link**, nothing that is local to a
-  machine. `main` replicates; what the deploying mrepo knows about the
-  child, where it is, the package it came from and its runtime's
-  process, is in its [links](../links/) layer, by the link's key.
-- **Managed by the boot protocol**: `boot/deploy` makes the node and its
-  link, `boot/teardown` removes both. Deleting the node with `crud`
+  machine. What the deploying mrepo knows about the child, where it
+  is, the package it came from and its runtime's process, is in its
+  [links](../links/) layer, at its mount point (`main/<position>`).
+- **Managed by the boot protocol**: `boot/deploy` makes the position (its
+  folder, `.keep`) and its link, `boot/teardown` removes both. Deleting the node with `crud`
   removes the link, not the mrepo it leads to.
 
 ## Resolving
 
 A URI is resolved inside the mrepo it is in (`mrepo-base-xpath`): a
-position is a shortcut when its node has sources.
+position is a link when its variant names `link`, a mandatory chunk
+end (`base-docs-xpath`, "Shortcuts").
 
 - **A URI is a query.** It names one node, or selects several: a `*`
   for every child, a filter for the nodes whose document it holds for:
@@ -60,8 +102,8 @@ position is a shortcut when its node has sources.
   line, its stars and brackets being the shell's too.
 
 - **Where a shortcut leads on this machine** is read from the
-  [links](../links/) layer: the link's record there, by the key the
-  shortcut names, says the mrepo's folder, with its inbox and outbox
+  [links](../links/) layer: the link's record there, at its mount
+  point, says the mrepo's folder, with its inbox and outbox
   folders inside (`haicc/inbox`, `haicc/outbox`). The shortcut at `host` leads to
   `<work>/mrepos/local/host/`. `main` itself holds what is needed to show
   a link, nothing that is local to a machine.
