@@ -8,9 +8,10 @@ A variant names what is at its position, for code that does not know it
 (`base-docs-avro`, "Data shapes"): `avro/variants/<position>`, the
 position as it is addressed, its data the type of what is there by its
 URI: a topic's records (`{ "type":
-"haiccing/base-package-runtime/request/record" }`), a folder's files. Today the runtime package
-alone lays variants; the structure check refuses them from any other
-package until the first that needs them.
+"haiccing/base-package-runtime/request/stream/record" }`), a folder's
+files. The runtime package lays the variants of the layers it brings,
+the registry component its `main`'s; any package lays the variants of
+the layers it brings (one rule).
 
 ## Steps
 
@@ -37,13 +38,21 @@ tools/bare tools/package-test.js haiccing/<pkg>
 ## Notes
 
 - **Structure a package's setup lays comes with its variants**; the
-  package that declares their type is in its own list. Read by nothing
-  at runtime: code that writes its own topics knows their types. No
+  package that declares their type is in its own list. Read at runtime
+  by XPath, a topic recognised by its variant (a stream's record,
+  `<...>/stream/record`, kept in folders by its offset's digits; any
+  other record type, a flat topic, its records in its folder itself);
+  and so by every action that reads a topic (`base-docs-xpath`, "Where
+  it holds"): a topic an action reads has its variant laid, or the read
+  is refused (where its layer is there; an absent layer reads as
+  none). The runtime's own code knows its topics' types and
+  storage and does not read them. No
   fingerprint: within the family a type's URI names one schema.
 
 - **The example**: `haiccing/base-package-runtime`, its
   `mrepo/avro/variants/` (`haicc/inbox`, `haicc/outbox`, `request/done`,
-  each `request/record`; `runtime/identity`, `runtime/service-state`,
+  each `request/stream/record`; `xpath/log`, `xpath-request/stream/record`;
+  `runtime/identity`, `runtime/service-state`,
   `runtime/hooks`; none for `request/pending/default` nor
   `request/execute`, folders), its type `variant`
   (`types/variant.avsc`), its `test/types`.

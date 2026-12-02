@@ -214,8 +214,9 @@ against the types at build time, by compatibility (`base-docs-avro`,
 "Build time and runtime apart"). The type of every record at a request
 topic, registered in the `avro` layer as its variant
 (`avro/variants/haicc/inbox.json`: `{ "type":
-"haiccing/base-package-runtime/request/record" }`, a record carrying a
-request).
+"haiccing/base-package-runtime/request/stream/record" }`, a stream's
+record carrying a request: how XPath knows the position a topic and how
+it is stored).
 
 - **Its name**: `{ mrepo, layer, offset }`, complete when it is dropped
   (the human: "Doesn't a request just asked have all parts: mrepo,
@@ -298,12 +299,16 @@ request queued given its number; the queue in the order requests were
 queued. `haicc/inbox`, `haicc/outbox` and
 `request/done` only grow: streaming layers, a record under its offset
 in folders by its digits (`<layer>/17953/179531/<offset>.json`), their
-natural order the order requests arrived. Each declares it in its
-`.layer.json` (`"structure": { "type": "offset-files", "levels": [5, 6] }`):
-explicit, always. A layer that declares no structure is a folder,
-whatever its name (the human, 2026-11-24: "explicit declaration: yes.
-Otherwise it is just a folder"); the structure check fails a box or
-`request/done` that does not declare. A query reads one as its
+natural order the order requests arrived. The runtime keeps and reads
+its own streams by storage hardcoded, internal code, its records type
+checked at build time (the human, 2026-12-01: "this is internal code that should watch the folder, doesn't need xpath - hardcoded. Harcoded and type checked at build remains. Internal code may or may not use xpath"); no `.layer.json` says how a layer is
+stored. For code that does not know them, each has its variant, a
+stream's record (`avro/variants/<layer>.json`, the runtime package's
+`request/stream/record`): what XPath reads a topic by (`base-docs-xpath`,
+"Structure at a medium transition"); a layer with no variant is read
+there as a folder. The structure check fails a box, `request/done` or
+`xpath/log` without its variant, and a `.layer.json` that says a
+`structure`. A query reads one as its
 records: `done/*[value/form/protocol='boot']`; as it is stored only
 with `--flags physical` (`done/*/*/*`).
 Requests are checked against the mrepo's API at the inbox, and again as

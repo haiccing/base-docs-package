@@ -26,6 +26,7 @@ implemented with no how-to naming it (`Pattern: <name>`).
 - [schemas](schemas/)
 - [types](types/)
 - [variants](variants/)
+- [xpath-read](xpath-read/)
 - [howto](howto/)
 
 ## Written where

@@ -43,8 +43,9 @@ the core, and the other platforms' planes, are not.
   admits it as the parent's continuation (`mrepo/request`, "Commands
   sent on").
 - **Streaming layers**: a record under its offset, in folders by its
-  digits (`haicc/inbox/17953/179531/<offset>.json`), each declaring it
-  in its `.layer.json`; nothing removed.
+  digits (`haicc/inbox/17953/179531/<offset>.json`), the runtime's own
+  streams, their storage hardcoded, each with its variant, a stream's
+  record, for code that does not know it; nothing removed.
 - Laid in by `haiccing/base-package-runtime` (`mrepo/haicc/inbox/`,
   `mrepo/haicc/outbox/`); non-atomic, on the filesystem whatever the
   storage.
