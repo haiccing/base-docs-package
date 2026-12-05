@@ -22,12 +22,9 @@ A request queued is given its number (`number`): never two the same in
 the mrepo, it names the request's execution branch
 (`execute/<number>/...`) and is the parent id a subrequest carries.
 
-- **Kept by name** (the human: "no need to scan ... if you put a
-  placeholder file in pending with the last or next number you can
-  resolve it with one read"; "not a document with the number within. A
-  placeholder file with encoded filename"): an empty file in
-  `pending/default`, `.next-<number>`, its name the next number; read by
-  its name, one listing; renamed to the next in the commit that queues
+- **Kept by name**: an empty file in `pending/default`,
+  `.next-<number>`, its name the next number; read by its name, one
+  listing; renamed to the next in the commit that queues
   the request, as the pointer is written with it. No scan, no counter in
   memory: after a restart the numbers go on from it.
 - **None there yet** (a fresh mrepo): the first number is 1, the
@@ -49,8 +46,10 @@ haicc host crud/read swarms --flags log=verbose
 ```
 
 - **A list is closed by `--` or by the end of the command**, nothing
-  else: every word in between is a flag. Where a command follows, the
-  `--` says where it starts; left out, the command is taken for flags,
+  else: every word in between is a flag; one exception, a tail flag,
+  `feedback`: every word after it its text, to the end of the command,
+  a `--` among them too. Where a command follows, the `--` says where
+  it starts; left out, the command is taken for flags,
   and that is said. After the URI of the last command the list runs to
   the end of the line, or to a `--` with the command's arguments after
   it.
@@ -60,18 +59,24 @@ haicc host crud/read swarms --flags log=verbose
 - **A flag holds down a chain until changed**: one written at a step
   goes with each command sent on from there; one written after the last
   command's URI is that command's.
-- **A flag that is none**, or a value its flag does not take: the
-  command is not run, returned `failed`: `Not run: its flags.`, then
-  each reason (`no flag: nope (...)`).
+- **A flag that is none**, a value its flag does not take, a rewrite
+  on a command that is not the last, a rewrite whose protocol is not
+  here, more than one rewrite: the command is not run, returned
+  `failed`: `Not run: its flags.`, then each reason (`no flag: nope
+  (...)`).
 - The flags there are (`mrepo-base-request`, `flags/`): `log`,
   below; `layer`, below; `physical`, a command's URI read as its layer
   is stored, its folders and files, where a topic is otherwise read as
-  its records. `container` (a deploy into a container), and the two
-  rewrites, `help` (the command answered with help, `help/annotate`)
-  and `feedback` (every word after it its text, recorded by
-  `haici/feedback`), come back with the container, help and haici
-  packages, when they are brought over: the rewrite and the tail with
-  them.
+  its records; `batch`, how many records a topic's physical query
+  fetches at a time; `help`, a rewrite: the last command answered with
+  help, not run, as `help/annotate` at the same URI, its arguments the
+  command's `<protocol>/<action>` and its own (`base-package-help`);
+  `feedback`, a rewrite and the tail: every word after it its text, the
+  last command not run, recorded as `haici/feedback` at the same URI,
+  its arguments the text, then the command's `<protocol>/<action>` and
+  its own (`base-package-haici`). `container` (a deploy into a
+  container) comes back with the container package, when it is brought
+  over.
 
 ### The layer
 
@@ -184,11 +189,10 @@ there, and that mrepo's response becomes the request's result.
   command sent on passes the answer back), and says where its
   subrequest went and its confirmation (`sent`, `{ at, mrepo, folder,
   offset }`). The mrepo goes on with its other requests.
-- **The answer comes back through the inbox** (the human: "The answer
-  of the subrequest must find its way back to the mrepo inbox as a
-  continuation request"): the runtime listens on the other mrepo's
-  outbox (`haicc/outbox`, by `sent.folder`), picks up the completed
-  request there by the confirmation (`sent.offset`), the one whose
+- **The answer comes back through the inbox**: the runtime listens on
+  the other mrepo's outbox (`haicc/outbox`, by `sent.folder`), picks up
+  the completed request there by the confirmation (`sent.offset`), the
+  one whose
   `parent` is the waiting request, and pushes it on this mrepo's inbox
   (the runtime's way back, `mrepo-base-runtime`). The intake admits it as that
   parent's continuation: queued, no type checked, as any record from

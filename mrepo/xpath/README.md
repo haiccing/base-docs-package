@@ -2,9 +2,8 @@
 
 The XPath machinery's own layers: what assists a query operationally, apart from the mrepo's data and its requests.
 
-A namespace of its own (the human, 2026-11-24: "once we have a layer, we
-can structure it as we see fit without getting it mixed in with other
-concerns"). Non-atomic, on disk. Its first layer:
+A namespace of its own, structured as fits it without being mixed in
+with other concerns. Non-atomic, on disk. Its first layer:
 
 | layer | |
 |---|---|
@@ -12,14 +11,13 @@ concerns"). Non-atomic, on disk. Its first layer:
 
 ## The log
 
-- **A record of the log, an `XPathRequest` completed** (the human,
-  2026-12-01: "one record per XPathRequest, agreed"; "xpathRequest.record
-  as subtype?"): its value the `XPathRequest`'s history
+- **A record of the log, an `XPathRequest` completed**: its value the
+  `XPathRequest`'s history
   (`haiccing/base-package-runtime/xpath-request`, the request that made
   it named in it), the record the composed
   `haiccing/base-package-runtime/xpath-request/stream/record`, the topic's
-  variant; a request that made several, several records. Built
-  (2026-12-01), for those made through `exec.xpath`: the request it is of (its
+  variant; a request that made several, several records. Built, for
+  those made through `exec.xpath`: the request it is of (its
   mrepo, its offset, its number) and its command; the logical query and
   how it was read (`mode`, the storage's structure `type`); each
   physical query its logical one stood for: from where (said as text),

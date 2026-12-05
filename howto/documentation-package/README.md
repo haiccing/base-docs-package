@@ -6,8 +6,9 @@ Pattern: documentation-package
 
 A documentation package brings no structure and no code: its READMEs
 are pages. It documents what does not depend on one implementation, for
-its family (`base-docs-*`), and is read from the docs mrepo. A package
-or a module documents only what is its own.
+its family (`base-docs-*`), and is read from the docs mrepo, which
+documents it from the sources: no list names it there. A package or a
+module documents only what is its own.
 
 ## Making it
 
@@ -20,8 +21,8 @@ cp -a haiccing/base-docs-uri haiccing/<new>
 $EDITOR haiccing/<new>/package.json haiccing/<new>/test/none/README.md
 # its pages: the README the top, a folder a page where it grows, each reached by a menu
 $EDITOR haiccing/<new>/README.md
-# included in the docs mrepo: its list and its README's included packages
-$EDITOR haiccing/base-component-docs/mrepo/packages/.layer.json haiccing/base-component-docs/README.md
+# read from the docs mrepo: documented from the sources once it is
+# released into them (tools/release.js), no list to change
 # the check: its pre-release, its info test reaching every page
 tools/bare tools/package-test.js haiccing/<new>
 ```

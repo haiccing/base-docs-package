@@ -16,15 +16,15 @@ and entry points.
 
 ## Design
 
-Built (2026-11-30): the manifest a topic (`/packages/manifest`), its
+Built: the manifest a topic (`/packages/manifest`), its
 value a `package-manifest` (declared by `base-package-boot`, whose
 deploy writes it: `place`, a record appended at each deploy and each
 boot), its packages an array in deploy order, each `{ name, sha256, id,
 entries, addons }`; each field's reader named in the type (`id`,
 `addons`: read by nothing yet). Read by its latest record
 (`mrepo-base-request`'s `manifestOf`, by what it is given): through
-`exec.xpath` by the actions, `runtime/run` (its situ a map by name, as
-before), the boot's origin, the registry's sources, `info/extract`;
+`exec.xpath` by the actions, `runtime/run` (its situ a map by name),
+the boot's origin, the registry's sources, `info/extract`;
 hardcoded by the runtime's own, the runtime's protocols at its start,
 the boot program on a second boot; and by `haicc/mrepos`, an action
 reading another mrepo's repository (reads of another mrepo: not built
@@ -49,7 +49,8 @@ through XPath yet).
   links' index (`links/`) are laid in from that last package only. A protocol package's own
   counts only when it is itself the one deployed.
 - **Documentation packages**, marked `docs` in their `package.json`, bring no structure,
-  only READMEs, pages of the info; they are deployed in the docs mrepo.
+  only READMEs, pages of the info; the docs mrepo documents them from
+  the sources, beside every other package there.
 - **Put in place by `boot deploy`**, the parent's, and for the initial
   boot mrepo by the boot component's program, the same way. Changing them
   is a `redeploy`.

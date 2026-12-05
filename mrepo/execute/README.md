@@ -64,10 +64,8 @@ to `request/done`. One subrequest a request at a time.
 
 ## Continuing a parent
 
-The human: "The processing logic within execute must know how to
-continue when completed subrequests reactivate the processing - the
-design must accommodate that". One rule, declared by the action when it
-sends a subrequest: `processing.waiting.resume`. Execute takes the
+One rule, declared by the action when it sends a subrequest:
+`processing.waiting.resume`. Execute takes the
 parent up when its continuation is on its branch (the parent found by
 its number, its continuation by `parent.number`), nothing else.
 

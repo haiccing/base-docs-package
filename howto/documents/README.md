@@ -1,16 +1,16 @@
 # documents
 
-An mrepo that documents every package in the install's store, beyond the packages it is made of.
+An mrepo that documents every package the install's sources offer, beyond the packages it is made of.
 
 Pattern: documents
 
-A list (`mrepo/packages/.layer.json`) with `"documents": "store"`: its
-info extraction reads, besides its own packages, every package in the
-install's store, `<work>/packages/`, through its packages manifest's
-mapping, read only. Nothing of them is placed in the mrepo or runs.
-Their pages are split on package, each below its organisation, in its
-own context. What is installed is what is documented: the docs mrepo,
-the install's manual.
+A list (`mrepo/packages/.layer.json`) with `"documents": "sources"`: its
+info extraction reads, besides its own packages, every package the
+install's sources offer (the folders its packages manifest records),
+each where its source has it, read only. Nothing of them is placed in
+the mrepo or runs. Their pages are split on package, each below its
+organisation, in its own context. What the install can install is what
+is documented: the docs mrepo, the install's manual.
 
 ## Making it
 
@@ -18,7 +18,7 @@ In development, where the packages are built (`howto/`, "Written where"):
 
 ```sh
 # the list: what the mrepo is made of, and what it documents beyond it
-$EDITOR haiccing/<pkg>/mrepo/packages/.layer.json   # "documents": "store"
+$EDITOR haiccing/<pkg>/mrepo/packages/.layer.json   # "documents": "sources"
 # its hooks: the build at initialise, removed at shutdown
 $EDITOR haiccing/<pkg>/mrepo/runtime/hooks/initialise.haicc   # info/extract
 $EDITOR haiccing/<pkg>/mrepo/runtime/hooks/shutdown.haicc     # info/clear
@@ -32,7 +32,7 @@ The script, [steps.haicc](steps.haicc): each line as typed after `haicc`, what i
 
 ## Notes
 
-- **Only `store`**: a list documents nothing else.
-- **`initialise` again** adds what is new in the store; **`shutdown`**
+- **Only `sources`**: a list documents nothing else.
+- **`initialise` again** adds what is new in the sources; **`shutdown`**
   removes the build, `initialise` builds it again.
 - **Nothing of a documented package runs**: it is not in the mrepo.

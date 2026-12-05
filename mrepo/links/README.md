@@ -10,17 +10,16 @@ on this machine; the shortcut, what shows it, is structure data in the
 ## The index
 
 The shortcut at a position, `avro/shortcuts/main/<position>.json`, the
-mrepo's URI; a link found by its mount, one link a mount; no key
-(2026-12-01). Replication is not in scope (the human: "replication is
-not in scope").
+mrepo's URI; a link found by its mount, one link a mount; no key.
+Replication is not in scope.
 
-Built (2026-11-30): a link is at its mount point, in
+Built: a link is at its mount point, in
 whichever layer, the variant at that location naming its type
 (`avro/variants/<mount point>`, `{ type }`): one type, `link`, what a
 link holds (its mrepo's `uri`, and what the mount point needs beside
 it). The `links` layer holds one topic, the
 index: each record's value a `link-index`, `{ links: [ ... ] }`, the
-array of every link of the mrepo (is-like an array of links: "it is another on of those 'is' versus 'is like' situations. A document that is an object and contains an array of links as a property satisfies the requirement?"), full
+array of every link of the mrepo (is-like an array of links), full
 coverage, each with its mount point and its data from there. Not
 changed entry by entry: generated from the end result, all links
 selected and written as one new record (a deploy builds the mrepo's
@@ -34,29 +33,11 @@ mrepo has its link to the schema registry); so the `links` layer and
 its index are brought by `base-package-runtime`, in every mrepo, the
 index's type `link-index` declared there beside `link`; an entry is
 identified by its mount point's URI (`mount`: `main/host`,
-`avro/registry/link`), by which the helper adds and removes it (the
-human: "links can exist anywhere - it doesn't need deploy as they could
-have been added during setup, the deployment of the mrepo itself"; "for
-intance: all repos have a link to the schema registry"; "agreed"; of the index laid by the setup: "until the functionality
-catches up: the main package holds the required links index file"). A
-deploy
-creates its link at its mount point and, with it, invokes the helper
-that updates the index, a teardown the same to remove it (the human:
-"on deploy a link is created at mount point, this includes invoking the
-helper that updates the index file"). The human: "doesn't matter that
-it is in the link layer, the document is an index list. I would put all
-link data (from the mountin point) in it (index full coverage). The link
-layer may later store additional information about the various links,
-not in scope at the moment"; "a link is always somewhere, otherwise it
-wouldn't be a link"; "Remember that links do exist in other layers that
-main, avro is one of them"; "stop saying this: a link at its mount
-point. It is not a child, and it is not main"; "Isn't the variant
-<location uri>/<type>?"; "The links layer holds a document that is topic
-that contains an index as data record, I would keep it at that. The
-kafka record value property holds an array of links. For deploy you
-could do the mrepo structure deploy (without the links index document
-and generate the links index from the end result - select all links and
-add them to a document".
+`avro/registry/link`), by which the helper adds and removes it. A
+deploy creates its link at its mount point and, with it, invokes the
+helper that updates the index, a teardown the same to remove it. The
+`links` layer may later store additional information about the
+various links, not in scope.
 
 As built: the defining package's setup lays the index it requires
 (`mrepo/links/first.json`, a laid record: its registry link; the

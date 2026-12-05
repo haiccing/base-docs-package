@@ -57,18 +57,15 @@ mrepo/
 - One writer per branch.
 - The repository is the truth; a folder on disk is a view of a commit.
 - Writes are commits only, never files edited in place.
-- **The request realm is external facing; management is internal**
-  (the human, 2026-11-30: "The request realm is external facing, like
-  an API, exposed. There are a number of mrepo layers that are internal
-  concern only. All management is done with 'internal handlers'"): what
-  a request's action may write (its targets: `main`, `runtime`, `info`,
-  `protocols`, `links`) is the exposed side; the layers of internal
-  concern (`avro` among them) are written by internal handlers only
-  (the runtime's, laying, commissioning), never opened to a request. A
-  deploy action that creates a link calls the runtime's internal
-  handler for its structure (the human, 2026-12-01: "Choose the option
-  that best fits happy path execution"), `exec.runtime.link(position,
-  mrepo)`: the variant there naming `link` and the shortcut beside it,
+- **The request realm is external facing; management is internal**:
+  what a request's action may write (its targets: `main`, `runtime`,
+  `info`, `protocols`, `links`) is the exposed side; the layers of
+  internal concern (`avro` among them) are written by internal handlers
+  only (the runtime's, laying, commissioning), never opened to a
+  request. A deploy action that creates a link calls the runtime's
+  internal handler for its structure (the option that best fits happy
+  path execution), `exec.runtime.link(position, mrepo)`: the variant
+  there naming `link` and the shortcut beside it,
   `{ mrepo }`, written in one commit; `mrepo` null removes both.
 - No log of its own: a request is its own record, its `log` in it,
   `request/done` the history. What the physical side did for it is
@@ -178,7 +175,7 @@ configuration, audit, metrics, data change records, state
   document a view of its latest record, a setting its topic's latest
   record. In `base`, nothing inside an mrepo is kept as a file: a
   package's files cross in as records (`base-docs-avro`, "`base` runs on
-  data change records"). Built (2026-11-30): the `runtime` layer's
+  data change records"). Built: the `runtime` layer's
   identity, service state and hooks topics; the packages manifest; the
   active protocols; the links' index; the registry link; the types held
   (an mrepo's `avro/types`, the registry's `main`). The `info` layer's,
@@ -222,10 +219,9 @@ topic, registered in the `avro` layer as its variant
 record carrying a request: how XPath knows the position a topic and how
 it is stored).
 
-- **Its name**: `{ mrepo, layer, offset }`, complete when it is dropped
-  (the human: "Doesn't a request just asked have all parts: mrepo,
-  layer, offset?"): the mrepo it went to, the plane's inbox it went
-  into, the offset that inbox gave, the milliseconds since the epoch
+- **Its name**: `{ mrepo, layer, offset }`, complete when it is
+  dropped: the mrepo it went to, the plane's inbox it went into, the
+  offset that inbox gave, the milliseconds since the epoch
   when it arrived (given as it is dropped, never two the same; the
   mrepo's own requests from the same clock). Its identity throughout:
   on its record, and the name of its document in every layer, 13
@@ -305,8 +301,9 @@ queued. `haicc/inbox`, `haicc/outbox` and
 in folders by its digits (`<layer>/17953/179531/<offset>.json`), their
 natural order the order requests arrived. The runtime keeps and reads
 its own streams by storage hardcoded, internal code, its records type
-checked at build time (the human, 2026-12-01: "this is internal code that should watch the folder, doesn't need xpath - hardcoded. Harcoded and type checked at build remains. Internal code may or may not use xpath"); no `.layer.json` says how a layer is
-stored. For code that does not know them, each has its variant, a
+checked at build time (it watches the folder and does not need XPath;
+internal code may or may not use XPath); no `.layer.json` says how a
+layer is stored. For code that does not know them, each has its variant, a
 stream's record (`avro/variants/<layer>.json`, the runtime package's
 `request/stream/record`): what XPath reads a topic by (`base-docs-xpath`,
 "Structure at a medium transition"); a layer with no variant is read
@@ -323,10 +320,9 @@ error inside.
 
 ## Deploying an mrepo
 
-One rule (2026-11-30; the human: "yes, one rule to start with, once
-there are exception we discuss and decide"): a package's setup lays the
-variants of the layers it brings and laid records at any position, in
-`lay`, `runtime/lay` and the package check alike (`mrepo-base-request`,
+One rule, to start with: a package's setup lays the variants of the
+layers it brings and laid records at any position, in `lay`,
+`runtime/lay` and the package check alike (`mrepo-base-request`,
 `laid`); `lay` takes a clock, tick-like, the boot program's from its
 fixed build time, the current time otherwise. Which layers a package
 brings, for its variants, is not checked.
@@ -340,9 +336,8 @@ of, in order.
    folder the mrepo is built from. Runtime config, the link to the
    schema registry (`avro/registry/`) and the links' index (`links/`)
    come from the last package of the list only: the one that defines
-   the mrepo (the human, 2026-11-28: "the registry mrepo is deployed
-   from a package, that package does not contain the link to the schema
-   registry in its setup. All other packages do"). A laid record (a
+   the mrepo (the registry mrepo's package carries no link to the
+   schema registry in its setup; all other packages do). A laid record (a
    JSON file at any position with a string `topic`, `offset` null, its
    value's type in its headers: the service state's first, the registry
    link's, the links' index) is stamped with its offset by the clock as

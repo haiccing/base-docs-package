@@ -63,36 +63,27 @@ is for.
 - What a person reads is what the repository will hold: expanded folders,
   carried in the package's bundle and read from it by path.
 - `modules/` is assembled, never edited by hand.
-- **Deployable on its own, tested where it runs** (the human,
-  2026-11-26: "Our package format makes each package installable. Once
-  up the resources within can be accessed, test run"; "In general, a
-  protocol package or any other should be set up such it can be deployed
-  and tested that way"): a package carries what it needs to come up as
-  an mrepo, its list (the packages it runs with, itself last) and its
-  runtime config; deployed, its resources are reached and its tests run
-  in it (`runtime/run . packages/<org>/<package>/test/<set>`; the how-to
+- **Deployable on its own, tested where it runs**: a package carries
+  what it needs to come up as an mrepo, its list (the packages it runs
+  with, itself last) and its runtime config; deployed, its resources are
+  reached and its tests run in it
+  (`runtime/run . packages/<org>/<package>/test/<set>`; the how-to
   `test-in-situ`, `base-package-runtime`). A rule for what is written
   from now on: of today's packages, those with a list are deployable
   (the components, the solution, `base-package-runtime`, `-service`,
   `-howto`, `-splectral`); the other protocol packages are not yet, each
   given its list as it is brought over.
-- **A package's list says what it depends on** (the human, 2026-11-28:
-  "The package list give a platform user the dependencies: when
-  building a component or a solution and you need a package, then the
-  package internal list will tell you the packages it depends on"):
-  whoever builds a component or a solution with a package reads its
-  list for the packages it needs with it; a package bringing variants
-  has their type's package in it (`base-docs-vision`, "Type system").
-- **Validation tests that run in situ** (the human, 2026-11-26: "Each
-  package should have validation test that run 'in situ', tests the
-  platform can trigger on its own install. These can then be used to
-  validate system health"): its `validate-in-situ` set, run in the
-  running mrepo by a request; beside the two generic ones (its info, its
-  mrepo side), a test of what the package itself provides there. Safe to
-  run at any time: it leaves the install as it found it, or does only
-  what is idempotent. From package to package, as each is schema
-  enabled, not all at once (the human: "No blanket approach, from
-  package to package to limit testing surface").
+- **A package's list says what it depends on**: whoever builds a
+  component or a solution with a package reads its list for the
+  packages it needs with it; a package bringing variants has their
+  type's package in it (`base-docs-vision`, "Type system").
+- **Validation tests that run in situ**: its `validate-in-situ` set, run
+  in the running mrepo by a request, used to validate system health;
+  beside the two generic ones (its info, its mrepo side), a test of what
+  the package itself provides there. Safe to run at any time: it leaves
+  the install as it found it, or does only what is idempotent. From
+  package to package, as each is schema enabled, not all at once, to
+  limit the testing surface.
 - **READMEs cascade**: a unit's README links to the README of each folder
   below it, in its menu ("READMEs"), and each of those to theirs, so from
   the top every folder is reached. The exceptions: no README inside a layer of `mrepo/` in a package
@@ -132,8 +123,8 @@ with `info/get` by its keywords. Its shape:
    sections.
 3. **Self-contained**: nothing of where it was made, a place of the
    moment: neither its notes (`docs/`, `steps/`), nor a link to it
-   (`dev-env-<n>`), nor a mention of it (the team, 2026-11-19; the code
-   check finds the words). A README stands on its own or links within
+   (`dev-env-<n>`), nor a mention of it (the code check finds the
+   words). A README stands on its own or links within
    its package.
 4. **Every README has a one-liner**, lists of tests included.
 5. **Section titles are short, stable nouns** ("Usage", "API", "Tests",
@@ -207,7 +198,7 @@ one-liner, the summary, then `Signature`, `Arguments` for an action, `Returns`,
 
 What an action answers, and what it writes, follows the rule on
 structure and natural language (`base-docs-avro`, "Structure or
-language"; the human, 2026-11-26, the AI its judge): structured only
+language"; the AI its judge): structured only
 where something acts on it exactly and can be named, said otherwise, a
 fact once. A rule for what is written from now on: today's answers are
 not yet brought to it.
@@ -263,7 +254,9 @@ from them ("Modules", above).
 
 `principal`: the modules this package is the principal of, the one
 package each is implemented for, chosen by its function, not by who
-lists it (the human, 2026-12-01: "One to level package. Because of the ring dependencies they can be placed in the wrong package as far as their concern. Let's choose together if you can't figure out which is best functionality wise. You can register them in the package as principal."): a protocol's module its protocol's package; the
+lists it (the ring dependencies can place a module in a package that
+is not its concern; where its function does not decide, the principal
+is chosen together): a protocol's module its protocol's package; the
 engine, the request plane, the execution, XPath, storage and encoding,
 AVRO's engine, URIs, the p2p layer, the runtime package's (until a
 package of their own is brought over: XPath's, AVRO's); the package

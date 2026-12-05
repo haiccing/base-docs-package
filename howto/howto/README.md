@@ -35,14 +35,17 @@ The script, [steps.haicc](steps.haicc): each line as typed after `haicc`, what i
 
 - **The form**, a line a command: `# step: <title>` opens a step; a
   line its position first (`.`, `host`, `host/peer-1`), then the
-  command; `# expect: <fragment>` under it, in its answer (its output
-  as `haicc --output` prints it, or `error: <message>`); `# scene:
-  <title>`, once, before the steps; `# needs: docker` (or `network`),
+  command; `# expect: <fragment>` under it, in its answer (what the
+  `haicc` command prints: the message, each attachment's line and its
+  value; or `error: <message>`); `# scene: <title>`, once, before the
+  steps; `# needs: docker` (or `network`),
   first. Other comments are the page's.
 - **An expect that checks something**: a fragment of what the line is
-  for (`"state":"started"`, `"deployed":"host"`), not one any answer
-  holds. A line meant to fail says so, `# expect: error: <fragment>`.
-- **Forward only**: `.` is where the runner is, the scene; a line
-  reaches what is below it. A line of the terminal's own (`--raw`,
+  for (`Deployed host as local/host`, `its state is started`), not one
+  any answer holds. A line meant to fail says so, `# expect: error: <fragment>`.
+- **Forward only**: `.` is the scene, a child the runner deploys below
+  itself; a line reaches what is below it. The terminal's own `haicc .
+  haicc/script ...` line, printed before a continuation's answer, is
+  not in a line's answer. A line of the terminal's own (`--raw`,
   `haicc output`, the boot itself) is none: such a how-to stays an `sh`
   procedure, and its page says so (no `steps.haicc`).

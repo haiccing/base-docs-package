@@ -22,33 +22,35 @@ its data, records: a topic's, in its folder.
 /main/notes/1796202977583.json                   { ..., "value": { "text": "buy milk", "state": "new" } }
 ```
 
-- **A folder has no document**: `.node.json` is retired with crud
-  (the human, 2026-12-02: "retire .node.json with this step"; "wait with query into data ( that is boundary crossing ) unless you really need it now"; "start with simple create, read and delete of data change records"); a node's data is its topic's records; a query reading a node's
-  data from its position (`swarms/*[state='started']`, its latest
+- **A folder has no document**: `.node.json` is retired; a node's data
+  is its topic's records; a query reading a node's data from its
+  position (`swarms/*[state='started']`, its latest
   record's value) waits (a boundary crossed). Filters on a topic's
   records, by their data, are a query's (`notes/*[value/text='a']`).
-- **Its kind, structure** (the human, 2026-12-02: "yes, structure in avro; But not all nodes may need structure information"; built 2026-12-02): a node that needs it has a variant at
+- **Its kind, structure** (built): a node that needs it has a variant at
   its position naming its type (a swarm's,
   `haiccing/base-package-swarm/swarm`; a `howtos` node's,
-  `haiccing/base-package-howto/howtos`: the human, 2026-12-02: "the URIs are ok, go ahead with them"); one that needs none has
+  `haiccing/base-package-howto/howtos`); one that needs none has
   none, a plain position. A node's kind is written by the package that
   owns it (the swarm's, the how-to's), through the runtime's internal
   handler; never by `crud`.
-- **A position is a folder** (the human, 2026-12-02: "find a way to have a folder, even if it means empty hidden file"; "We need a simple design"; built 2026-12-02): a position the structure makes (a
+- **A position is a folder** (built): a position the structure makes (a
   link's, a deploy's, a topic's) has its folder in its layer, kept by
   `.keep`, so the walk finds positions by their folders. A node with a
   kind, the same: its variant and its folder (a variant with no folder
   is not seen by the walk).
-- **Its data, records in its own folder** (the human, 2026-12-02: "(a), decide now, build with crud"; "node.json may contain data beyond structure. A node is not only a structural feature when linked, it has also data properties beyond structure and pure mrepo. So in principal it is a split between data and structure (and even possibly a duplication between the two)";
-  decided; its data built with crud): what `.node.json` held
-  splits between structure (the `avro` layer) and data, possibly
+- **Its data, records in its own folder** (its data built with crud):
+  what `.node.json` held splits between structure (the `avro` layer)
+  and data, possibly
   overlapping. A node's data is a flat topic in its folder, its variant
   a record type (`<type>/record`), its records named by their offset
   (13 digits), the latest its data, a tombstone none. Not built: its
   child nodes as the folders beside them (the walk reads a topic's
   position as its records only); a linked node's data of its own.
-- **Added to by `crud`** (the human, 2026-12-02: "(a), crud plain nodes only, It is deploy that creates mrepo links, other ways of linked data haven't been decided yet, not in scope"): crud adds data change records to a topic
-  that exists, its structure in place (laid by the package that
+- **Added to by `crud`** (deploy makes mrepo links; other ways of
+  linked data are not decided yet, not in scope): crud adds data change
+  records to a topic that exists, its structure in place (laid by the
+  package that
   defines the mrepo); it makes no position, no topic, no link, gives no
   node a kind. `crud/create notes '{"text":"buy milk"}'` adds a record,
   its value resolved to the topic's type; `crud/delete notes` a
@@ -58,9 +60,7 @@ its data, records: a topic's, in its folder.
 ## Shortcuts
 
 A shortcut is a node whose data originates elsewhere: another mrepo,
-linked at that position. It is structure data (the human, 2026-12-01:
-"just removing the .shortcut.json is probably wrong. It is structure
-data and needs transferring to the avro layer"), registered in the
+linked at that position. It is structure data, registered in the
 `avro` layer at its position, `avro/shortcuts/main/<position>.json`,
 `{ "mrepo": <its unique URI> }`, beside the variant there naming `link`
 ([avro](../avro/)), both written in one commit by the runtime's
@@ -72,10 +72,8 @@ internal handler; in `main`, its folder:
 /avro/shortcuts/main/host.json           { "mrepo": "local/host" }
 ```
 
-- **One link a mount** (the human: "Currently one link per mount, that
-  will be extended to more when we implement data layers"): a child
-  deployed there. The link's key is gone (the human: "keep or drop if
-  not used yet, don't guess the future").
+- **One link a mount** (currently; extended to more when data layers
+  are implemented): a child deployed there. The link's key is gone.
 - **What is needed to show the link**, nothing that is local to a
   machine. What the deploying mrepo knows about the child, where it
   is, the package it came from and its runtime's process, is in its
