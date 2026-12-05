@@ -40,8 +40,7 @@ tools/bare tools/package-test.js haiccing/<pkg>
 - **A value that cannot be written by its type**, or a type that cannot
   be had, fails the request, nothing of it kept, as the library
   says why. Nothing is checked first: a field its type does not name is
-  not written, nothing said (the human, 2026-11-28: "take it out, accept
-  the silent drop").
+  not written, nothing said.
 - **A type the reader does not hold**: the attachment's name and type
   are there, it is passed on untouched; its value is refused, said.
 - **Where it is done**: `mrepo-base-request`, `lib/attachment.js`

@@ -5,7 +5,9 @@ An application platform: an mrepo that deploys its components and lays its own p
 Pattern: platform
 
 The platform links the boot protocol and offers a protocol of its own.
-A component is an mrepo it deploys in two halves, a dual install:
+Superseded (not built: SPLectral's stage 1, parked): a
+component one package, its traffic on its package's plane. As built
+before: a component is an mrepo it deploys in two halves, a dual install:
 haicc's, a plain service-managed mrepo; then the platform's, the
 component's own list laid on top. SPLectral is the first.
 

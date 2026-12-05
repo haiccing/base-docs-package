@@ -47,12 +47,9 @@ packages in its list, each documented by its package (`info/get
 
 ## Gate
 
-Built (2026-11-30): the check asks nothing of activation, and nothing
-gates on it for now: every protocol action can be requested (the human:
-"that check doesn't need to be there"; "I don't mind if we have no
-active protocols map at the moment and all protocol actions can be
-requested. That is a minor issue now, we are implementing the core.
-Spending time on it is a distraction"). The active protocols' latest
+Built: the check asks nothing of activation, and nothing gates on it
+for now: every protocol action can be requested (a minor issue while
+the core is implemented). The active protocols' latest
 record is read by what asks whether one is active (`haicc/goto`'s
 dispatch).
 

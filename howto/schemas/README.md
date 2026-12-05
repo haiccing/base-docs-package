@@ -7,9 +7,9 @@ Pattern: schemas
 The first build's form: a schema a file, `schemas/<name>.json`, its
 AVRO name the fullname of its URI, a module's in its own `schemas/`.
 Nothing registers or lists them any more: registration at deploy was
-removed with the request's new structure, and the info layer's
-`schemas` page is retired. Still carried by the packages not yet
-brought over. A package brought to schemas declares `types/` instead
+removed, and the info layer's `schemas` page is retired. Still carried
+by the packages not yet brought over. A package brought to schemas
+declares `types/` instead
 (the how-to `types`), its types gathered by the schema registry.
 
 ## Steps
@@ -29,5 +29,6 @@ tools/bare tools/package-test.js haiccing/<pkg>
 - **Where nothing is typed yet**, the first build's `json` type
   (`pear-full-square/mycelium-value-avro/json`) carries the value; that one,
   `mycelium-value-avro/json`, is not used by what is brought to the
-  request; the runtime package's `json`
+  request (the module removed with SPLectral's stage 1 (not built: its
+  build parked after the dev tooling)); the runtime package's `json`
   (`haiccing/base-package-runtime/json`) is.

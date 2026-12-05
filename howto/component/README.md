@@ -7,9 +7,9 @@ Pattern: component
 A component is standalone, deployed as an mrepo of its own: a list of
 the packages its mrepo is made of, itself last, and the runtime config
 of that mrepo. It may bring a protocol of its own, one, as any package
-(the human, 2026-11-25: "There is no restriction on what different
-types can be defined. Just not more than one protocol."). Its README lists the same packages under `## Included
-packages`, siblings, in deploy order.
+(no restriction on what different types can be defined). Its README
+lists the same packages under `## Included packages`, siblings, in
+deploy order.
 
 ## Making it
 
@@ -24,8 +24,10 @@ $EDITOR haiccing/<new>/mrepo/packages/.layer.json
 $EDITOR haiccing/<new>/README.md
 # its hooks, what its mrepo offers and when (the hooks how-to)
 ls haiccing/<new>/mrepo/runtime/hooks
-# its own test, configured: the list, the hooks, against the packages in the sources
+# its own tests: configured (the list, the hooks, against the packages in
+# the sources), deployed (an install, the component deployed, what it offers asked)
 SOURCES=$PWD/sources tools/bare haiccing/<new>/test/configured/run.js
+SOURCES=$PWD/sources tools/bare haiccing/<new>/test/deployed/run.js
 ```
 
 ## Steps

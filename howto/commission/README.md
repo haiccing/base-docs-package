@@ -51,6 +51,6 @@ The script, [steps.haicc](steps.haicc): each line as typed after `haicc`, what i
 - **Bottom up**: a commission deploys its components before its own
   `service/initialise`; a component's own commission brings it into
   service before the deploy of it answers.
-- **No commission**: a package deployed as a base to lay another on
-  (`base-package-service`, under a SPLectral component): what lays on
-  it brings it into service.
+- **No commission**: a package deployed as a plain mrepo
+  (`base-package-service`): whoever deployed it brings it into
+  service.
