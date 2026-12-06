@@ -51,6 +51,9 @@ is for.
 - One structure, many purposes: a definition, documentation in place,
   examples, tests.
 - A package depends only on packages.
+- **Package self-containment, at build time**: a package carries its
+  own copy of every module it uses and of what the template gives, so it
+  is built, tested and released on its own.
 - A documentation package is marked `"docs": true` in its `package.json`:
   it brings no structure at deploy; its READMEs are pages of the info. Its
   dispatcher exposes its tests.
@@ -281,9 +284,9 @@ the how-to of each pattern the new package implements (`howto/`).
 
 ## From the template
 
-A package starts from this template and is self-contained: it holds its
-own copies of what the template gives every package, the generic tests'
-folders in `test/` and the folder `test-reports/`.
+A package starts from this template and holds its own copies of what
+the template gives every package (package self-containment): the
+generic tests' folders in `test/` and the folder `test-reports/`.
 
 It is pinned: its `package.json` names the commit of the template those
 copies were taken from. A change of the template changes no package.
