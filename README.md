@@ -31,8 +31,8 @@ is for.
 | part | the unit then |
 |---|---|
 | `run.js` | can be executed on its own: `bare run.js [arguments]` |
-| `main.js` | its dispatcher, the bundle's main (generated): `run(target, { dryRun })`, every entry by path (`/run`, `/protocol`, `/deploy`, the tests: [test/](test/)); as the program, the target named, else `/run`; imported, nothing runs |
-| `deploy.js` | brings structure beyond its protocols: its part of the mrepo and its requirements, to the parent's `boot deploy` |
+| `main.js` | its dispatcher, the bundle's main (generated): `run(target, { dryRun })`, every entry by path (`/run`, `/protocol`, `/deploy`, the tests: [test/](test/)); as the program, the target named, else `/run`; `/deploy <folder>` runs its `deploy.js` there, and is reserved: without one, `no deploy entry: this package cannot unpack itself` on stderr, exit 1, never `/run`'s; imported, nothing runs |
+| `deploy.js` | unpacks itself into a deployment: `bare <bundle> /deploy <folder>` (the minimal boot runs it in that folder) calls its `deploy({ dir, from, bare, print, printError })`: `dir` the folder, absolute; `from` the bundle it runs from, or the package's folder, a path; `bare` the Bare running; `print`, `printError` a line of stdout, of stderr. It says what it did a line a step and, on failure, why last on stderr (the boot's why); it answers 0 deployed, anything else is 1, a throw its message last on stderr and 1; what it leaves running, detached. Its own copy of `base-package-unpack` does it, every step a record in the runtime plane's done, the runtime started last (the how-to `unpack`); a package with one has a `deployed` test of its own ([test/](test/)) |
 | `protocol.js` | provides protocols: their configs and actions; linked into an mrepo, its protocols are loaded by the runtime; they are offered to the outside once activated |
 | `modules/`, `package.json` | carries its own dependencies |
 | `mrepo/` | comes with an mrepo, by layers |
@@ -58,11 +58,15 @@ is for.
   it brings no structure at deploy; its READMEs are pages of the info. Its
   dispatcher exposes its tests.
 - Entry points, each optional: `run.js` (executed on its own),
-  `deploy.js` (deployment only), `protocol.js` (protocol actions).
+  `deploy.js` (the package unpacking itself, `/deploy`), `protocol.js`
+  (protocol actions).
 - A collection folder (`test/`, `example/`) holds units, a folder each;
   it is not a unit itself.
 - Examples in `example/<name>/`, never a reference to another package.
-- No install code in a unit: building an mrepo is the framework's.
+- A package unpacks itself: what it puts in place is its `deploy.js`'s,
+  from its own copies; the boot only places its bundle and calls it.
+  Deployed in an install of its own and tested there by its `deployed`
+  test.
 - What a person reads is what the repository will hold: expanded folders,
   carried in the package's bundle and read from it by path.
 - `modules/` is assembled, never edited by hand.
@@ -248,7 +252,10 @@ line or right above it: `// log: ...`, `// catch: ...`, `// console: ...`,
   "modules": ["<org>/<module>"],
   "principal": ["<org>/<module>"],
   "template": { "repository": "haiccing/base-docs-package", "commit": "<commit>" },
-  "scripts": { "test": "bare test/run.js" }
+  "scripts": { "test": "bare test/run.js" },
+  "status": "active",
+  "pending": [],
+  "signoff": { "package": null, "integration": null, "regression": null }
 }
 ```
 
@@ -257,16 +264,13 @@ from them ("Modules", above).
 
 `principal`: the modules this package is the principal of, the one
 package each is implemented for, chosen by its function, not by who
-lists it (the ring dependencies can place a module in a package that
+lists it (a minimal install can place a module in a package that
 is not its concern; where its function does not decide, the principal
 is chosen together): a protocol's module its protocol's package; the
 engine, the request plane, the execution, XPath, storage and encoding,
-AVRO's engine, URIs, the p2p layer, the runtime package's (until a
-package of their own is brought over: XPath's, AVRO's); the package
-check, this template's. Every module an active package carries has
-exactly one, a module the package carries (the code check); a change
-to a module is tested by its principal's ring (`base-docs-hdlc`,
-"Validation").
+AVRO's engine, URIs, the p2p layer, the runtime package's; the package
+check, this template's. Each one a module the package carries (the
+package check).
 
 `platform`: a platform's package only, the organisation of its
 components (`"platform": "splectral"`; `base-docs-haicc`, "Platforms").
@@ -275,6 +279,32 @@ A list of that organisation is the platform's component, the pattern
 
 `template`: the commit of this template the package was brought to ("From
 the template", below).
+
+`status`: a package's and a module's state, one of:
+
+- `planned`: decided, not yet built;
+- `active`: brought to the current form, worked on and tested;
+- `dormant`: at its last release, working, not worked on;
+- `deprecated`: to be removed;
+- `unknown`: not yet assessed.
+
+`pending`: a package's and a module's, a list of texts: the changes to
+make when it is next worked on, its known issues among them; `[]` when
+none. A text names nothing transient.
+
+`signoff`: a package's sign-offs (`base-docs-hdlc`, "Validation"), each
+`{ "date": "YYYY-MM-DD", "commit": "<the full hash of the commit signed
+off>" }` or `null`, written by whoever signs off:
+
+- `package`: its development signed off: its tests passed and its
+  closing cold review signed off;
+- `integration`: the packages whose minimal install includes it,
+  tested and signed off after it;
+- `regression`: its last full regression run over the active packages.
+
+These three are its information about its build: updated at any time,
+without a rebuild, they go into its next build. They follow the other
+fields.
 
 ## A new package
 
@@ -303,10 +333,14 @@ and run with Bare:
 bare <package>.bundle [arguments]
 ```
 
-A target first runs that entry (`bare <package>.bundle /test/validate`).
-From its folder, the same: `bare main.js [target] [arguments]`. Imported, a
+A target first runs that entry (`bare <package>.bundle /test/validate`):
+`/deploy <folder>` unpacks the package there, its `deploy.js` (the
+structure table); `/protocol` prints its module's exports. From its
+folder, the same: `bare main.js [target] [arguments]`. Imported, a
 bundle runs nothing: a runtime takes its protocols (`run('/protocol')`), a
-deploy its structure (`mrepo/`, read from the bundle).
+deploy its structure (`mrepo/`, read from the bundle). A package with a
+`deploy.js` reads its own: its unpacking lays its `mrepo/` from its own
+bundle, the boot reading none of it (the how-to `unpack`).
 
 The boot is a bundle like the others. What has to be there before any
 bundle can run, Bare and the sources, is put in place by the `haicc`

@@ -44,3 +44,8 @@ When nothing in the package changed, its content is the same and its
 report is current: nothing is run again, and the same release comes out.
 A report that names another content is stale: the package changed since
 it was tested.
+
+A report stays the record of the content it was run on: the package's
+information (its `package.json`'s `status`, `pending`, `signoff`) is
+updated at any time without a rebuild, leaving the report stale; the
+report must be current only when the package is released.

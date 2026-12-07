@@ -83,6 +83,13 @@ data, the protocol's actions, its hooks and its configs tested there.
 A test of its own is a folder with its `run.js`, its `README.md` and a
 `*.test.js`, named in `validate` and in `full`.
 
+A package that unpacks itself (a `deploy.js`: it provides `deploy`) has
+one named `deployed`: an install of its own made in a scratch work
+folder from `SOURCES` (the pre-release sets it), the package deployed
+there by the minimal boot, what it deployed checked, stopped and
+removed after; without `SOURCES` it fails, never skips. Its deploy test:
+the test rig's install leaves such a package out.
+
 ## Nothing to test
 
 For each package the question is asked: is there anything package

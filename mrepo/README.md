@@ -320,6 +320,17 @@ error inside.
 
 ## Deploying an mrepo
 
+Two forms. A package with a `deploy.js` unpacks itself (the how-to
+`unpack`): the minimal boot places its bundle and invokes its `/deploy`
+in its folder, `<work>/mrepos/boot/<name>/`; its own copy of
+`base-package-unpack` makes the runtime plane's folders
+(`runtime/inbox/`, `runtime/done/`, each a layer), places its list from
+`<work>/sources/`, lays its own `mrepo/` layers as folders, commits each
+folder as its branch (p2p-git in `<dir>/.git`) and starts its runtime
+last, `haiccing/base-runtime-minimal`'s bundle, `bare <bundle> <dir>`;
+every step a command, its record in `runtime/done`. No hooks, no identity, no links, no `avro` layer there. What follows
+is the boot protocol's form, a deploy by the parent mrepo.
+
 One rule, to start with: a package's setup lays the variants of the
 layers it brings and laid records at any position, in `lay`,
 `runtime/lay` and the package check alike (`mrepo-base-request`,

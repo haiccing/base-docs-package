@@ -19,7 +19,7 @@ cp -a <org>/<candidate> <org>/<new>
 rm -f <org>/<new>/test-reports/full.*
 # brought to its organisation's current template: the generic tests, test-reports/, the pin
 sh tools/package-template.sh <org>/<new>
-# its name and description: package.json (name, description, modules); its README, a menu
+# its name and description: package.json (name, description, modules; its own status, pending [] and signoff nulls); its README, a menu
 $EDITOR <org>/<new>/package.json <org>/<new>/README.md
 # what the candidate had and the new one does not: removed
 git rm -r <org>/<new>/<what is not its own>
