@@ -18,13 +18,13 @@ most recent pin and a current report.
 cp -a <org>/<candidate> <org>/<new>
 rm -f <org>/<new>/test-reports/full.*
 # brought to its organisation's current template: the generic tests, test-reports/, the pin
-sh tools/package-template.sh <org>/<new>
+tools/bare pear-full-square/base-package-builder/generic-tests.js <org>/<new>
 # its name and description: package.json (name, description, modules; its own status, pending [] and signoff nulls); its README, a menu
 $EDITOR <org>/<new>/package.json <org>/<new>/README.md
 # what the candidate had and the new one does not: removed
 git rm -r <org>/<new>/<what is not its own>
 # the check: its pre-release, built, its full set run, its report written
-tools/bare tools/package-test.js <org>/<new>
+tools/bare pear-full-square/base-package-builder/package-test.js <org>/<new>
 ```
 
 ## Notes
@@ -34,6 +34,6 @@ tools/bare tools/package-test.js <org>/<new>
 - **Its repository** is created by the human; pushed with
   `sh tools/packages.sh -m "<what>" <org>/<new>`.
 - **Fully qualified**: a package is named `<org>/<package>` everywhere,
-  its organisation one of `tools/lib/orgs.js`.
+  its organisation one of `base-engineering-platform`'s `lib/orgs.js`.
 - **What it implements** (its patterns) each has a how-to of its own,
   here: follow those too.

@@ -24,7 +24,7 @@ $EDITOR haiccing/<new>/mrepo/packages/.layer.json
 # its deployed test: an install of its own from SOURCES, the minimal boot run on it
 $EDITOR haiccing/<new>/test/deployed/deployed.test.js
 # the check: its pre-release, its deployed test among its full set
-tools/bare tools/package-test.js haiccing/<new>
+tools/bare pear-full-square/base-package-builder/package-test.js haiccing/<new>
 ```
 
 ## Notes
@@ -54,5 +54,4 @@ tools/bare tools/package-test.js haiccing/<new>
   held), `Deployed already: its runtime running.`, nothing done; not
   running, every step again, each idempotent, its runtime started.
 - **Its deployed test** (`test/deployed/`): the package check asks one of
-  a package with a `deploy.js`; the rig leaves it out of its install,
-  its deployed test its deploy test.
+  a package with a `deploy.js`; its deployed test is its deploy test.

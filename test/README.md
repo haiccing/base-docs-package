@@ -87,8 +87,8 @@ A package that unpacks itself (a `deploy.js`: it provides `deploy`) has
 one named `deployed`: an install of its own made in a scratch work
 folder from `SOURCES` (the pre-release sets it), the package deployed
 there by the minimal boot, what it deployed checked, stopped and
-removed after; without `SOURCES` it fails, never skips. Its deploy test:
-the test rig's install leaves such a package out.
+removed after; without `SOURCES` it fails, never skips. It is its
+deploy test.
 
 ## Nothing to test
 

@@ -24,7 +24,7 @@ $EDITOR pear-full-square/<module>/external/<other>/index.js    # const { attachm
 # its README: what it attaches, under Returns
 $EDITOR pear-full-square/<module>/external/<action>/README.md
 # the check: its module's tests, its package's pre-release
-tools/bare tools/package-test.js haiccing/<pkg>
+tools/bare pear-full-square/base-package-builder/package-test.js haiccing/<pkg>
 ```
 
 ## Notes

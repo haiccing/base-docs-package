@@ -21,8 +21,7 @@ $EDITOR haiccing/<pkg>/howto/<name>/README.md
 # the script: # step: <title> blocks, each line as typed after haicc,
 # # expect: <fragment> under a line; # scene: first, what the steps need
 $EDITOR haiccing/<pkg>/howto/<name>/steps.haicc
-# its form, as the runner reads it: the code check
-tools/bare tools/code-check.js
+# its form, as the runner reads it: no check reads it while mrepo-base-howto is dormant
 # in the sources, then run where it is installed (the steps below)
 tools/bare tools/release.js
 ```
