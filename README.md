@@ -177,7 +177,7 @@ hand.
 
 ```
 modules/
-  <org>/<module>/      ours, copied whole
+  <org>/<module>/      ours, each its repository as is
   node_modules/        the third-party code, and links to ours by name
   third-party.json     each third-party module: version, licence, where from
 ```
@@ -185,6 +185,12 @@ modules/
 The unit's code reaches it by relative path:
 `./modules/<org>/<module>/index.js`. Our modules find each other by name,
 through `modules/node_modules/`.
+
+A module of ours in `modules/` is its repository as is: its code, its
+pages, its `LICENSE` and its state (`status`, `pending`); left out only
+what is not the repository's: its git store, an installed
+`node_modules/`, what a run leaves. A change of a module's state changes
+the package's information, not its release ("package.json").
 
 In a package, `modules/README.md` is generated when the modules are
 assembled: it links to each of ours.
@@ -302,9 +308,11 @@ off>" }` or `null`, written by whoever signs off:
   tested and signed off after it;
 - `regression`: its last full regression run over the active packages.
 
-These three are its information about its build: updated at any time,
-without a rebuild, they go into its next build. They follow the other
-fields.
+The three follow the other fields. With `description`, `status` and
+`pending` they are a package's and a module's information, not its code
+(`base-docs-hdlc`, "Validation"): updated at any time, without a
+rebuild, they go into its next build; a change of them changes its
+information state, not its release state.
 
 ## A new package
 

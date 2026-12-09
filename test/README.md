@@ -106,11 +106,11 @@ of its own, real or dummy, fails its own validation.
 ## Modules test
 
 Every package has it, in `test/modules/`: nothing to add. A package carries
-its modules (`modules/<org>/<module>/`, ours copied whole); each module's
-own tests come with it and run there, against the package's copies, the
-code the package really runs. A module's tests stand on their own: what
-they need they make, or take from the environment (a sources folder as
-`SOURCES`).
+its modules (`modules/<org>/<module>/`, ours, each its repository as is);
+each module's own tests come with it and run there, against the
+package's copies, the code the package really runs. A module's tests
+stand on their own: what they need they make, or take from the
+environment (a sources folder as `SOURCES`).
 
 ## Floating instance
 
