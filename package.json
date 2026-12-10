@@ -17,7 +17,9 @@
     "test": "bare test/run.js"
   },
   "status": "dormant",
-  "pending": [],
+  "pending": [
+    "The template's test-reports/README.md names a unit /test/code; a report names its units bundle/test/... since the handler mapping."
+  ],
   "signoff": {
     "package": null,
     "integration": null,

@@ -32,7 +32,8 @@ the package likes (`name` here); one that runs where the package is
 deployed is named `<name>-in-situ` and is in the `validate-in-situ` set,
 not the others: its validation test, what the platform runs to check
 the package where it is installed. Run through the package's dispatcher (`main.js`, its bundle's
-main), every one by path.
+main), every one by its record, `bundle/test/<name>` (an in-situ one by
+its `/test/...` form).
 
 A package's `test/README.md` lists its sets and links to each test's
 README.
@@ -41,19 +42,22 @@ README.
 
 | target | runs |
 |---|---|
-| `/test/<name>` | a test folder: its `run.js` |
-| `/test/modules/<org>/<module>` | a carried module's own tests (`modules/<org>/<module>/test/*.test.js`) |
-| `/test/modules` | the generic modules test: every carried module's own tests |
-| `/test/info` | the package's info, extracted from its own files, every page reached and checked against the README rules |
+| `bundle/test/<name>` | a test folder: its `run.js` |
+| `bundle/test/modules/<org>/<module>` | a carried module's own tests (`modules/<org>/<module>/test/*.test.js`) |
+| `bundle/test/modules` | the generic modules test: every carried module's own tests |
+| `bundle/test/info` | the package's info, extracted from its own files, every page reached and checked against the README rules |
 | `/test/info-in-situ` | the package's info as a running mrepo's runtime extracted it, checked |
-| `/test/code` | the package's code, its modules and its own, checked against the code rules |
-| `/test/mrepo` | the integrity of its mrepo side: its structure, its protocols, what it carries |
+| `bundle/test/code` | the package's code, its modules and its own, checked against the code rules |
+| `bundle/test/mrepo` | the integrity of its mrepo side: its structure, its protocols, what it carries |
 | `/test/mrepo-in-situ` | the package as a running mrepo holds it: linked, its bundle, its layers |
-| `/test/package` | the package against this structure: its files, its sets, its tests, a test of its own for what it provides |
-| `/test/<set>` | a set: its tests, in order (`modules` expands to every module) |
+| `bundle/test/package` | the package against this structure: its files, its sets, its tests, a test of its own for what it provides |
+| `bundle/test/<set>` | a set: its tests, in order (`modules` expands to every module) |
 
-Each a unit, each unit its own process. Beside them the entry points,
-`/run`, `/protocol`, `/deploy`; `/` lists every target (a dry run only).
+Each a record of the handler mapping (`../README.md`, "Handler
+mapping"), each unit its own process; an in-situ unit, and a set
+reaching one, no record: its `/test/...` form, run in the running mrepo.
+Meanwhile each also by its `/test/...` form; `bundle/ --dry-run` lists
+every target.
 
 ## A set
 
@@ -100,7 +104,7 @@ reason. It shows in the report as 0 of 0.
 The dummy is not part of this template and is never copied: it is written
 for the package, as the answer to that question.
 
-`/test/package` checks all of this in every package: one that has no test
+`bundle/test/package` checks all of this in every package: one that has no test
 of its own, real or dummy, fails its own validation.
 
 ## Modules test
@@ -124,26 +128,32 @@ result: an instance that floats, attached to nothing.
 
 ```
 bare test/run.js [<set>]                        from the package's folder
-bare <package>.bundle /test/<target> [--dry-run]  from its bundle
+bare <package>.bundle bundle/test/<target> [--dry-run]
+                                                  from its bundle
 runtime/run . packages/<org>/<package>/test/<target> [dry-run]
                                                   in a running mrepo
 ```
 
-Imported: `run(target, { dryRun })`. A dry run returns the units the
-target would run, nothing run.
+Imported: `run('bundle/test/<target>', { dryRun })`. A dry run answers
+the units the target would run, nothing run.
 
 ## The result
 
+The one answer ("Handler mapping"), its report attached:
+
 ```json
 {
-  "target": "/test/validate",
+  "target": "bundle/test/validate",
   "ok": true,
-  "units": [
-    { "unit": "/test/start", "ok": true,
-      "tests": { "passed": 1, "total": 1 },
-      "asserts": { "passed": 4, "total": 4 },
-      "failures": [] }
-  ]
+  "message": "Passed: bundle/test/validate, 1 unit.",
+  "attachments": [{ "name": "report", "type": "report", "value": {
+    "target": "bundle/test/validate", "ok": true,
+    "units": [
+      { "unit": "bundle/test/start", "ok": true,
+        "tests": { "passed": 1, "total": 1 },
+        "asserts": { "passed": 4, "total": 4 },
+        "failures": [] }
+    ] } }]
 }
 ```
 
@@ -153,5 +163,5 @@ with its values; `died` when the test ended with no result (a throw, a
 timeout), its failed asserts kept. A unit that reports no summary ran
 no test, and fails: a test that silently did not run is not a pass. A
 package with nothing to test says so, with its dummy: 0 of 0. From the
-command line the result is printed last, one line; exit 0 all passed, 1
-one failed, 2 no such set.
+command line the answer is printed last, one line; exit 0 all passed, 1
+one failed, 2 refused (no such set).

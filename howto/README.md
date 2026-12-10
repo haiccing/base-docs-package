@@ -9,6 +9,7 @@ concept, before the implementation, naming it (`Pattern: <name>`).
 
 - [package](package/)
 - [protocol-package](protocol-package/)
+- [handler-mapping](handler-mapping/)
 - [component](component/)
 - [documentation-package](documentation-package/)
 - [app](app/)

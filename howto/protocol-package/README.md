@@ -1,11 +1,11 @@
 # protocol-package
 
-A package bringing a protocol: its config in protocol.js, its actions in a module of its own.
+A package bringing protocols: their configs in protocol.js, their actions in a module of its own.
 
 Pattern: protocol-package
 
-One package, one protocol. The package holds the config, the module
-holds the code: each action a folder `external/<action>/`, its
+Its protocols, plural, together of one overall concern, beside the
+protocol `bundle` every bundle has. The package holds the configs, the module holds the code: each action a folder `external/<action>/`, its
 `index.js` and its README. The package's menu jumps to its actions, so
 `info/get <org>/<package>/<action>` is one step.
 
@@ -37,3 +37,5 @@ tools/bare pear-full-square/base-package-builder/package-test.js haiccing/<new>
   (the hooks how-to).
 - **An action logs** through `exec.log` and `exec.step`; the code check
   says so.
+- **Its handler mapping to replace `protocol.js`**: a record each action
+  (the how-to `handler-mapping`).

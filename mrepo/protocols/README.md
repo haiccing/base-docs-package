@@ -15,8 +15,8 @@ record a change; the hooks call them. Nothing gates on it for now
 
 ## Protocols
 
-One package, one protocol: the protocols an mrepo has are those of the
-packages in its list, each documented by its package (`info/get
+A package's protocols, together of one overall concern: the protocols
+an mrepo has are those of the packages in its list, each documented by its package (`info/get
 <package>`).
 
 ## Config

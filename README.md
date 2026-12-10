@@ -31,9 +31,10 @@ is for.
 | part | the unit then |
 |---|---|
 | `run.js` | can be executed on its own: `bare run.js [arguments]` |
-| `main.js` | its dispatcher, the bundle's main (generated): `run(target, { dryRun })`, every entry by path (`/run`, `/protocol`, `/deploy`, the tests: [test/](test/)); as the program, the target named, else `/run`; `/deploy <folder>` runs its `deploy.js` there, and is reserved: without one, `no deploy entry: this package cannot unpack itself` on stderr, exit 1, never `/run`'s; imported, nothing runs |
+| `main.js` | its dispatcher, the bundle's main (generated): its handler mapping requested, `<protocol>/<action>` ("Handler mapping"), and meanwhile the `/` forms as before (`/run`, `/protocol`, `/deploy <folder>`, the tests: [test/](test/)); imported, nothing runs |
 | `deploy.js` | unpacks itself into a deployment: `bare <bundle> /deploy <folder>` (the minimal boot runs it in that folder) calls its `deploy({ dir, from, bare, print, printError })`: `dir` the folder, absolute; `from` the bundle it runs from, or the package's folder, a path; `bare` the Bare running; `print`, `printError` a line of stdout, of stderr. It says what it did a line a step and, on failure, why last on stderr (the boot's why); it answers 0 deployed, anything else is 1, a throw its message last on stderr and 1; what it leaves running, detached. Its own copy of `base-package-unpack` does it, every step a record in the runtime plane's done, the runtime started last (the how-to `unpack`); a package with one has a `deployed` test of its own ([test/](test/)) |
-| `protocol.js` | provides protocols: their configs and actions; linked into an mrepo, its protocols are loaded by the runtime; they are offered to the outside once activated |
+| `handlers/` | its handler mapping: a record each action, `<protocol>/<action>.json` ("Handler mapping") |
+| `protocol.js` | provides protocols: their configs and actions; linked into an mrepo, its protocols are loaded by the runtime; they are offered to the outside once activated; the handler mapping's to replace |
 | `modules/`, `package.json` | carries its own dependencies |
 | `mrepo/` | comes with an mrepo, by layers |
 | `scripts/` | has scripts: lists of commands, a file each (`<name>.haicc`, a simple command a line), run by name where the `haicc` command points (`haicc/file`); a deploy places them in the work folder, `<work>/scripts/<org>/<package>/`, and runs none: what an mrepo does once deployed is its `commission` hook (`mrepo/runtime/hooks/`) |
@@ -57,9 +58,10 @@ is for.
 - A documentation package is marked `"docs": true` in its `package.json`:
   it brings no structure at deploy; its READMEs are pages of the info. Its
   dispatcher exposes its tests.
-- Entry points, each optional: `run.js` (executed on its own),
-  `deploy.js` (the package unpacking itself, `/deploy`), `protocol.js`
-  (protocol actions).
+- Entry points, each optional: `run.js` (executed on its own,
+  `bundle/run`), `deploy.js` (the package unpacking itself,
+  `bundle/deploy`), `handlers/` (its actions, by record; `protocol.js`
+  meanwhile).
 - A collection folder (`test/`, `example/`) holds units, a folder each;
   it is not a unit itself.
 - Examples in `example/<name>/`, never a reference to another package.
@@ -182,6 +184,10 @@ modules/
   third-party.json     each third-party module: version, licence, where from
 ```
 
+A bundle carries, of each third-party module it reaches, the licence
+files at its top (a name beginning `licence`, `license` or `notice`,
+any case).
+
 The unit's code reaches it by relative path:
 `./modules/<org>/<module>/index.js`. Our modules find each other by name,
 through `modules/node_modules/`.
@@ -200,7 +206,9 @@ assembled: it links to each of ours.
 Inside one of our modules, a documented method is a directory: its
 `index.js` and its `README.md`, under one of two folders.
 
-- `external/`: the methods mounted as protocol actions, `(exec, form)`.
+- `external/`: the methods mounted as protocol actions, `(exec, form)`,
+  each reached by a record ("Handler mapping"), meanwhile by
+  `protocol.js`.
 - `internal/`: the methods called by code, never requested.
 
 Only the methods that matter are documented. Smaller ones live in the
@@ -216,6 +224,55 @@ where something acts on it exactly and can be named, said otherwise, a
 fact once. A rule for what is written from now on: today's answers are
 not yet brought to it.
 
+## Handler mapping
+
+What a package offers, a record each action: `handlers/<protocol>/<action>.json`.
+
+- **A record joins an action to its handler**: `protocol`, `action`;
+  `handler`, `<org>/<module>/<function>`, exported by its own name from
+  a module the package carries; `input` a variant, `output` a type, a
+  name each until AVRO; `description`, its one-liner; the flags.
+- **Two flags, both stated**: `build`, run standalone from the bundle;
+  `runtime`, in the runtime's mapping, platform functionality, not the
+  package's self-reflection; both false refused.
+- **Checked when the bundle is built**: a record malformed, both flags
+  false, under a reserved name, its module not carried, or its function
+  not exported by its own name (a re-export not counted): refused,
+  named, nothing built.
+- **Reserved, the protocol `bundle`'s**, `build` true, `runtime` false:
+  `bundle/run` with a `run.js` (input its arguments, output its exit
+  code; a program, never imported, its flags its own),
+  `bundle/deploy <folder>` (output deployed; refused without
+  `deploy.js`), `bundle/test/<unit or set>` (output a report; each unit
+  its own process; none for an in-situ unit or a set reaching one).
+  Beside them a package may declare its own `bundle/...` actions.
+- **A handler**: `fn(exec, { protocol, action, uri, args, flags })`;
+  it answers a text, the message, or `{ message, attachments }`; a throw
+  is `ok` false, its message the answer's.
+- **Requested by `<protocol>/<action>`**: `bare <bundle> <protocol>/<action>
+  [args] [--x=y]`, or imported, `run(target, { args, flags, exec,
+  dryRun })`; a record, or a `/` form. Meanwhile, on the command line,
+  any other first argument, or none, runs the program (`/run`) with
+  the arguments, as before; imported, no target is `/run`, any other
+  refused.
+- **One answer**: `{ target, ok, message, attachments }`, `refused:
+  true` for a refusal; an attachment `{ name, type, value }`, its type a
+  name until AVRO; one line on stdout, progress on stderr; exit 0 ok, 1
+  not, 2 refused; imported, returned, never thrown.
+- **The dispatcher's flags, the rest the action's**: `--dry-run` the
+  record said, nothing run, a `targets` attachment (`bundle/` every
+  record, refused without it); `--log=<level>`, an unknown level
+  refused; `--x=y` a flag, `--x` true, the others arguments.
+- **A standalone run's context**: `exec.log` and `exec.step` only
+  ("Logging and handling"), each event `<protocol>.<action>.<event>`, a
+  line on stderr, `<level> <event>: <line>`; an importer gives its own.
+- **`HAICC_BUILD` marks a standalone run**: a record runs only if its
+  `build` holds; without it a runtime calls and any record runs, its own
+  mapping, of `runtime` records, deciding (not built yet).
+- **The `/` forms meanwhile**: `/run`, `/deploy`, `/protocol`,
+  `/test/...` as before, unchecked, until every package has its mapping
+  and its callers have moved.
+
 ## Logging and handling
 
 Checked by the code test, read from a module's own code (its tests
@@ -224,8 +281,10 @@ line or right above it: `// log: ...`, `// catch: ...`, `// console: ...`,
 `// time: ...`.
 
 - **A request's log is its record.** An action logs through the
-  execution context: `exec.log(level, event, data)`, and
-  `exec.step(event, data, fn)` for a step, which the context measures.
+  execution context: `exec.log(level, event, line)`, and
+  `exec.step(event, line, fn, level)` for a step, which the context
+  measures (`level` `verbose` unless given; `line` a text, or a
+  function of the step's result).
   Nothing is printed: a print that is meant says why (`// console:`).
 - **Three levels of detail**: `info`, `verbose`, `debug`; `error` and
   `warn` are always kept. `info` is the request's standard, its metrics
@@ -338,17 +397,18 @@ A package is released as one bundle, its main the dispatcher (`main.js`),
 and run with Bare:
 
 ```sh
-bare <package>.bundle [arguments]
+bare <package>.bundle [target] [arguments]
 ```
 
-A target first runs that entry (`bare <package>.bundle /test/validate`):
-`/deploy <folder>` unpacks the package there, its `deploy.js` (the
-structure table); `/protocol` prints its module's exports. From its
-folder, the same: `bare main.js [target] [arguments]`. Imported, a
-bundle runs nothing: a runtime takes its protocols (`run('/protocol')`), a
-deploy its structure (`mrepo/`, read from the bundle). A package with a
-`deploy.js` reads its own: its unpacking lays its `mrepo/` from its own
-bundle, the boot reading none of it (the how-to `unpack`).
+The target first: a record, `<protocol>/<action>` (`bare
+<package>.bundle bundle/test/validate`; "Handler mapping"), or meanwhile
+a `/` form (`/run`, `/deploy <folder>`, `/protocol` its module's
+exports, `/test/...`), anything else the program's, as before. From its
+folder, the same: `bare main.js [target] [arguments]`. Imported, a bundle runs nothing: a runtime takes
+its protocols (`run('/protocol')`), a deploy its structure (`mrepo/`,
+read from the bundle). A package with a `deploy.js` reads its own: its
+unpacking lays its `mrepo/` from its own bundle, the boot reading none
+of it (the how-to `unpack`).
 
 The boot is a bundle like the others. What has to be there before any
 bundle can run, Bare and the sources, is put in place by the `haicc`
