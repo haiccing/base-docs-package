@@ -18,7 +18,8 @@
   },
   "status": "dormant",
   "pending": [
-    "The template's test-reports/README.md names a unit /test/code; a report names its units bundle/test/... since the handler mapping."
+    "The template's test-reports/README.md names a unit /test/code; a report names its units bundle/test/... since the handler mapping.",
+    "Its principal, pkgm-base-check, is base-package-builder's principal too now: two principals until this package merges into the builder."
   ],
   "signoff": {
     "package": null,

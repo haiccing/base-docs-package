@@ -316,7 +316,6 @@ line or right above it: `// log: ...`, `// catch: ...`, `// console: ...`,
   "main": "run.js",
   "modules": ["<org>/<module>"],
   "principal": ["<org>/<module>"],
-  "template": { "repository": "haiccing/base-docs-package", "commit": "<commit>" },
   "scripts": { "test": "bare test/run.js" },
   "status": "active",
   "pending": [],
@@ -334,16 +333,18 @@ is not its concern; where its function does not decide, the principal
 is chosen together): a protocol's module its protocol's package; the
 engine, the request plane, the execution, XPath, storage and encoding,
 AVRO's engine, URIs, the p2p layer, the runtime package's; the package
-check, this template's. Each one a module the package carries (the
-package check).
+check, `base-package-builder`'s (this package's too, until its merge
+into the builder). Each one a module the package carries (the package
+check).
 
 `platform`: a platform's package only, the organisation of its
 components (`"platform": "splectral"`; `base-docs-haicc`, "Platforms").
 A list of that organisation is the platform's component, the pattern
 `<org>-component`.
 
-`template`: the commit of this template the package was brought to ("From
-the template", below).
+No pin: an old `template`, the commit of this template a package was
+brought to, is asked for no more, harmless until its package's next
+task drops it.
 
 `status`: a package's and a module's state, one of:
 
@@ -375,21 +376,27 @@ information state, not its release state.
 
 ## A new package
 
-A clone of the best candidate among the packages there are, brought to
-the template and renamed: the `package` how-to (`howto/package/`), and
-the how-to of each pattern the new package implements (`howto/`).
+A clone of the builder package, `haiccing/base-package-builder`: its
+generic layer kept as it is, its specific layer replaced by the new
+package's own, assembled, checked disjoint: the `package` how-to
+(`howto/package/`), and the how-to of each pattern the new package
+implements (`howto/`).
 
 ## From the template
 
-A package starts from this template and holds its own copies of what
-the template gives every package (package self-containment): the
-generic tests' folders in `test/` and the folder `test-reports/`.
+A package holds its own copy of the builder's generic layer, its base
+layer (package self-containment): `LICENSE`, `test/`'s README, runner
+and sets, the generic tests in `test/generic/`,
+`test-reports/README.md`, the carried modules. Its specific layer
+apart: its own tests in `test/specific/`, named in no set; the two
+disjoint, checked by a diff of the package against the builder package
+(`base-package-builder`, "Builder and package").
 
-It is pinned: its `package.json` names the commit of the template those
-copies were taken from. A change of the template changes no package.
-Bringing a package to a newer template is an explicit step, taken for
-that package when appropriate: the copies taken again, the pin moved, the
-package tested.
+No pin: a change of the generic layer changes no package. Bringing a
+package to a newer generic layer is an explicit step, taken for that
+package when appropriate: the copies taken again, the package tested. A
+package not yet brought to it keeps this template's copies, mixed in
+`test/`, and passes as before.
 
 ## Running
 
